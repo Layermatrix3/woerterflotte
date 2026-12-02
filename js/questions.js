@@ -106,13 +106,29 @@ export function getQuestion(pool, seed, index, joker = false) {
     const previous = shuffle(pool, batchRandom(batch - 1));
     if (ordered[0] === previous[previous.length - 1]) [ordered[0], ordered[1]] = [ordered[1], ordered[0]];
   }
-  const question = ordered[index % pool.length];
-  // The deck order is shared across the batch. Each question needs its own option order.
+  const position = index % pool.length;
+  const question = ordered[position];
   const optionSeed = (seed ^ Math.imul(index + 1, 0x9e3779b9)) >>> 0;
   let options = shuffle(question.options, seeded(optionSeed));
   if (joker && options.length >= 4) {
     const decoy = options.find(option => !accepts(question, option));
     options = shuffle([question.answer, decoy], seeded(optionSeed ^ 0x85ebca6b));
+  } else if (options.length >= 3) {
+    const size = options.length;
+    const ordinal = Math.floor(index / pool.length) * pool.filter(item => item.options.length === size).length +
+      ordered.slice(0,position).filter(item => item.options.length === size).length;
+    const group = Math.floor(ordinal / size);
+    const slots = Array.from({length:size}, (_, slot) => slot);
+    const order = number => shuffle(slots, seeded((seed ^ Math.imul(number + 1, 0x27d4eb2d) ^ size) >>> 0));
+    const current = order(group);
+    if (group > 0 && current[0] === order(group - 1)[size - 1]) {
+      [current[0],current[1]] = [current[1],current[0]];
+    }
+    const correct = options.indexOf(question.answer);
+    if (correct >= 0) {
+      options.splice(correct,1);
+      options.splice(current[ordinal % size],0,question.answer);
+    }
   }
   return {...question, options};
 }

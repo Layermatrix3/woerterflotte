@@ -1,5 +1,5 @@
 import {initialGame, transition, battleReport} from './game.js';
-import {questionPool, validateCatalog} from './questions.js';
+import {questionPool, validateCatalog} from './questions.js?v=11';
 import {read, store} from './ui.js';
 import {subjectModes} from './subjects.js';
 

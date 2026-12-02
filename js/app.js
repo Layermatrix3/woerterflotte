@@ -1,5 +1,5 @@
 import {el, button, section, row, field, select, read, store, backLink} from './ui.js';
-import {types, modes, levels, questionPool, getQuestion, validateCatalog} from './questions.js';
+import {types, modes, levels, questionPool, getQuestion, validateCatalog} from './questions.js?v=11';
 import {shipSpecs, randomFleet, placement, coordinates, chooseShot} from './board.js';
 import {powers, initialGame, transition, summary, cellAvailable} from './game.js';
 import {connect, seed, validCode, roomCode} from './peer-online.js';
@@ -388,7 +388,7 @@ function homePage() {
     el('nav', {className:'menu-grid', ariaLabel:'Hauptmenü'},
       actions.map(([label, target], index) => button(el('span', {}, el('span', {className:'menu-icon', ariaHidden:'true'},
         ['⊕','⌗','◈','≡','▤','⚙','◇'][index]), label), () => openPage(target), {className:'menu-button'}))),
-    el('footer', {}, 'WÖRTERFLOTTE', el('span', {}, 'Für den Unterricht · allein oder zu zweit')));
+    el('footer', {}, 'WÖRTERFLOTTE', el('span', {}, 'Für den Unterricht · Version 11')));
 }
 
 function openPage(target) {

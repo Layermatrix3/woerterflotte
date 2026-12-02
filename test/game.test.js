@@ -232,3 +232,20 @@ test('Die richtige Antwort wechselt ihre Position innerhalb derselben Partie', (
     }
   }
 });
+
+test('Jede Ecke ist gleich oft richtig und aufeinanderfolgende Fragen wechseln die Position', () => {
+  for (const [mode,size] of [['classic',4],['german',3]]) {
+    const questions = questionPool(catalog,mode,2);
+    const positions = [];
+    for (let index = 0; index < questions.length * 2; index++) {
+      const question = getQuestion(questions,987654321,index);
+      if (question.options.length !== size) continue;
+      const correct = question.options.indexOf(question.answer);
+      assert.notEqual(correct,positions.at(-1));
+      positions.push(correct);
+    }
+    for (let start = 0; start + size <= positions.length; start += size) {
+      assert.equal(new Set(positions.slice(start,start+size)).size,size);
+    }
+  }
+});
