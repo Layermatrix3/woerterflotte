@@ -8,7 +8,7 @@ export function turnDetails(game, mine, names, size) {
     ? {title:'Du bist dran', instruction:'Beantworte die Frage, um einen Schuss freizuschalten.'}
     : {title:player + ' beantwortet eine Frage', instruction:'Du kannst mitlesen. Warte auf deinen Zug.'};
   if (game.phase === 'target') return own
-    ? {title:'Feuer frei!', instruction:'Tippe auf ein freies Feld der gegnerischen Flotte.'}
+    ? {title:'Feuer frei!', instruction:'Wähle ein freies Feld und tippe auf „Schießen“.'}
     : {title:player + ' zielt', instruction:'Behalte deine Flotte im Blick.'};
   const cell = coordinates(game.pending.cell, size);
   if (game.pending.power === 'radar') return own

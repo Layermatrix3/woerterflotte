@@ -70,6 +70,7 @@ if (!validCode(resume?.code)) resume = null;
 let roomError = '';
 let setupFocus;
 let placementFlash = [];
+let aim = null;
 const initialCode = (new URLSearchParams(location.search).get('lobby') || '').toUpperCase();
 
 const feedbackText = {
@@ -270,6 +271,7 @@ function observe(inBattle = page === 'battle') {
   const key = match + '/' + game.revision;
   if (key === seenGame) return;
   seenGame = key;
+  aim = null;
   const event = game.event;
   if (!event) feedback = null;
   if (event) {
@@ -373,28 +375,26 @@ setInterval(() => {
 }, 250);
 
 function homePage() {
-  const actions = [
-    ['Lobby erstellen','create'], ['Lobby beitreten','join'], ['Einzelspieler','solo'], ['Spielanleitung','help'],
-    ['Fremdwörter lernen','learn'], ['Einstellungen','settings'], ['Lehrermodus','teacher']
+  const links = [
+    ['Fremdwörter lernen','learn'], ['Spielanleitung','help'],
+    ['Lehrermodus','teacher'], ['Einstellungen','settings']
   ];
   return el('div', {className:'home-shell'},
-    el('section', {className:'hero'},
-      el('div', {className:'hero-copy'},
-        el('div', {className:'kicker'}, el('span', {className:'signal'}), 'TAKTISCHES WORTDUELL'),
-        el('h1', {}, 'WÖRTER', el('span', {}, 'FLOTTE')),
-        el('p', {className:'tagline'}, 'Lerne. Ziele. Versenke.'),
-        el('p', {className:'intro'}, 'Knacke Fremdwörter, erteile Feuerfreigabe und versenke die gegnerische Flotte.'),
-        el('div', {className:'hero-actions'},
-          button('Spielen', () => show('play'), {className:'primary launch'}),
-          button(catalog.words.length + ' Fremdwörter entdecken', () => openPage('learn'), {className:'ghost discover'})),
-        resume ? button('Partie fortsetzen', guarded(async () => { const mp = await network(); await mp.resume(resume.code); attachRoom(resume.code); }), {className:'ghost resume'}) : null),
-      el('div', {className:'hero-graphic', ariaHidden:'true'},
-        el('div', {className:'water'}), el('div', {className:'sweep'}), el('img', {src:'./assets/ship.svg', alt:''}),
-        el('div', {className:'graphic-label'}, el('span', {className:'signal'}), 'MARINE-RADAR'))),
-    el('nav', {className:'menu-grid', ariaLabel:'Hauptmenü'},
-      actions.map(([label, target], index) => button(el('span', {}, el('span', {className:'menu-icon', ariaHidden:'true'},
-        ['⊕','⌗','◈','≡','▤','⚙','◇'][index]), label), () => openPage(target), {className:'menu-button'}))),
-    el('footer', {}, 'WÖRTERFLOTTE', el('span', {}, 'Für den Unterricht · Version 12')));
+    el('section', {className:'home-intro'},
+      el('h1', {}, 'Wörterflotte'),
+      el('p', {}, 'Schiffe versenken – allein oder zu zweit. Mit Aufgaben oder im klassischen Modus.'),
+      el('div', {className:'home-play'},
+        button('Lobby erstellen', () => show('create'), {className:'primary'}),
+        button('Lobby beitreten', () => show('join')),
+        button('Einzelspieler', () => show('solo'))),
+      resume ? button('Partie fortsetzen', guarded(async () => {
+        const mp = await network();
+        await mp.resume(resume.code);
+        attachRoom(resume.code);
+      }), {className:'ghost home-resume'}) : null),
+    el('nav', {className:'home-links', ariaLabel:'Weitere Funktionen'},
+      links.map(([label, target]) => button(label, () => openPage(target), {className:'ghost'}))),
+    el('footer', {}, 'Version 13'));
 }
 
 function openPage(target) {
@@ -593,7 +593,7 @@ function place(cell) {
 }
 
 function grid(title, boardSize, options = {}) {
-  const {ships = [], shots = {}, interactive = false, handler, setup = false, impact, incoming, scan, side, subtitle} = options;
+  const {ships = [], shots = {}, interactive = false, handler, setup = false, impact, incoming, scan, side, subtitle, aimCell, toolbar} = options;
   const gridNode = el('div', {className:'board-grid'});
   gridNode.style.setProperty('--size', boardSize);
   const own = hullTiles(ships, boardSize);
@@ -609,43 +609,58 @@ function grid(title, boardSize, options = {}) {
       const className = ['cell', shot || (tile ? 'ship' : 'sea'),
         index === incoming ? (scan ? 'radar-target' : 'incoming') : '',
         index === impact ? 'impact' : '', setup && index === setupFocus ? 'selected-cell' : '',
-        setup && placementFlash.includes(index) ? 'placed-flash' : ''].join(' ');
+        setup && placementFlash.includes(index) ? 'placed-flash' : '',
+        index === aimCell ? 'aim-cell' : ''].join(' ');
       const props = {className, 'data-cell':index, ariaLabel:coordinates(index, boardSize) + ' · ' + details};
+      if (interactive && !setup && !shot) props.ariaPressed = String(index === aimCell);
       const content = [
         tile ? el('span', {className:'hull ' + tile.direction + ' ' + tile.part + (tile.cabin ? ' cabin' : ''), ariaHidden:'true'}) : null,
-        el('span', {className:'cell-mark', ariaHidden:'true'}, shot ? {hit:'×', miss:'•', sunk:'✦'}[shot] : tile?.letter || ''),
+        el('span', {className:'cell-mark', ariaHidden:'true'}, shot ? {hit:'×', miss:'•', sunk:'✦'}[shot] : tile?.letter || (index === aimCell ? '⊕' : '')),
         index === incoming && !scan ? el('span', {className:'projectile', ariaHidden:'true'}) : null
       ];
       gridNode.append(interactive && !shot ? button(content, () => handler(index), props) : el('div', {...props, role:'img'}, content));
     }
   }
   return el('section', {className:'board-panel' + (side ? ' side-' + side : '') + (interactive && !setup ? ' board-active' : '')},
-    el('div', {className:'board-heading'}, el('h3', {}, title), subtitle ? el('span', {}, subtitle) : null), gridNode);
+    el('div', {className:'board-heading'}, el('h3', {}, title), subtitle ? el('span', {}, subtitle) : null), toolbar, gridNode);
 }
 
 let drag;
+function previewPlacement(event) {
+  const grid = document.querySelector('.setup-layout .board-grid');
+  if (!grid) return;
+  for (const cell of grid.querySelectorAll('.drop-preview,.drop-invalid')) cell.classList.remove('drop-preview','drop-invalid');
+  const target = document.elementFromPoint(event.clientX,event.clientY)?.closest('button[data-cell]');
+  drag.target = target && grid.contains(target) ? Number(target.dataset.cell) : null;
+  if (drag.target === null) return;
+  const cells = placement(config().size,drag.target,specs[drag.index].length,vertical,board.filter((_,index) => index !== drag.index));
+  for (const cell of cells || [drag.target]) {
+    grid.querySelector('[data-cell="' + cell + '"]')?.classList.add(cells ? 'drop-preview' : 'drop-invalid');
+  }
+}
+
 window.addEventListener('pointermove', event => {
   if (!drag || drag.pointer !== event.pointerId) return;
-  if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8 && !drag.moved) return;
+  if (Math.hypot(event.clientX - drag.x,event.clientY - drag.y) < 6 && !drag.moved) return;
   drag.moved = true;
-  const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('button[data-cell]');
-  if (target === drag.target) return;
-  drag.target?.classList.remove('drag-target');
-  drag.target = target;
-  target?.classList.add('drag-target');
+  previewPlacement(event);
 });
 window.addEventListener('pointerup', event => {
   if (!drag || drag.pointer !== event.pointerId) return;
+  if (drag.moved) previewPlacement(event);
   const current = drag;
   drag = null;
-  current.target?.classList.remove('drag-target');
-  if (current.moved) {
-    selected = current.index;
-    if (current.target) place(Number(current.target.dataset.cell));
-    else render();
-  }
+  if (!current.moved) return;
+  event.preventDefault();
+  selected = current.index;
+  if (current.target !== null) place(current.target);
+  else render();
 });
-window.addEventListener('pointercancel', () => { drag?.target?.classList.remove('drag-target'); drag = null; });
+window.addEventListener('pointercancel', event => {
+  if (!drag || drag.pointer !== event.pointerId) return;
+  drag = null;
+  document.querySelectorAll('.drop-preview,.drop-invalid').forEach(cell => cell.classList.remove('drop-preview','drop-invalid'));
+});
 
 function setupPage() {
   const settings = config();
@@ -653,7 +668,9 @@ function setupPage() {
   const complete = specs.every((_, index) => Boolean(board[index]));
   const opponentPlaced = Boolean(code && (role() === 0 ? room.guest?.placed : room.host.placed));
   const fleet = specs.map((spec, index) => button(el('span', {},
-    el('strong', {}, spec.name), el('small', {}, spec.length + ' Felder' + (board[index] ? ' · platziert' : ''))), () => {
+    el('strong', {}, spec.name),
+    el('span', {className:'ship-sample', ariaHidden:'true'}, Array.from({length:spec.length}, () => el('i'))),
+    el('small', {}, spec.length + ' Felder' + (board[index] ? ' · platziert' : ''))), () => {
     selected = index;
     render();
     document.querySelector('[data-ship="' + index + '"]')?.focus({preventScroll:true});
@@ -662,18 +679,19 @@ function setupPage() {
     disabled:locked, 'data-ship':index, ariaPressed:String(selected === index),
     onPointerDown:event => {
       if (!locked && event.isPrimary && event.button === 0) {
-        drag = {index, pointer:event.pointerId, x:event.clientX, y:event.clientY, moved:false};
+        drag = {index, pointer:event.pointerId, x:event.clientX, y:event.clientY, moved:false,target:null};
+        event.currentTarget.setPointerCapture?.(event.pointerId);
       }
     }
   }));
   return section('Flotte positionieren',
     el('p', {className:'muted'}, locked ? 'Deine Flotte ist startklar. Warte auf die andere Flotte.' :
-      'Wähle ein Schiff und tippe auf sein Startfeld. Du kannst Schiffe auch direkt ins Raster ziehen.'),
+      'Zieh links ein Schiff ins Raster. Du kannst es auch antippen und danach ein Startfeld wählen.'),
     code ? el('p', {className:'muted'}, names()[1 - role()] + (opponentPlaced ? ' ist bereit.' : ' platziert die Flotte.')) : null,
     code ? el('p', {id:'reconnecting', className:'notice', hidden:true}, 'Offline. Die Partie wird nach dem Verbinden fortgesetzt.') : null,
     locked ? el('div', {className:'fleet-confirmed', role:'status'}, el('span', {ariaHidden:'true'}, '✓'), 'Flotte abgegeben') : null,
-    el('div', {className:'setup-layout'}, grid('Deine Flotte', settings.size, {ships:board, interactive:!locked, handler:place, setup:true, side:'mine', subtitle:names()[role()]}),
-      el('div', {className:'setup-controls'}, el('div', {className:'fleet'}, fleet),
+    el('div', {className:'setup-layout'},
+      el('div', {className:'setup-controls'}, el('h3', {}, 'Schiffe'), el('div', {className:'fleet'}, fleet),
         row(button(vertical ? 'Drehen · senkrecht' : 'Drehen · waagerecht', () => {
           vertical = !vertical;
           render();
@@ -696,7 +714,8 @@ function setupPage() {
             observe();
             schedule();
           }
-        }), {className:'primary', disabled:locked || !complete}))),
+        }), {className:'primary', disabled:locked || !complete})),
+      grid('Deine Flotte', settings.size, {ships:board, interactive:!locked, handler:place, setup:true, side:'mine', subtitle:names()[role()]})),
     row(code ? leaveButton() : null, backLink(goHome)));
 }
 
@@ -743,6 +762,16 @@ function battlePage() {
   const scan = game.pending?.power === 'radar';
   const timerLabel = () => el('span', {id:'timer', className:'timer' + (timer <= 5 ? ' urgent' : '')}, timer + ' s');
   const question = game.phase === 'question' ? getQuestion(pool, game.seed, game.index, game.joker) : null;
+  const canAim = ownTurn && game.phase === 'target';
+  const aimedCell = canAim && aim !== null && cellAvailable(game,settings,aim) ? aim : null;
+  const shotHint = canAim ? aimedCell === null ? 'Zielfeld antippen' : 'Ziel ' + coordinates(aimedCell,settings.size) : '';
+  const shotToolbar = el('div', {className:'shot-toolbar'},
+    el('span', {role:'status'}, shotHint),
+    button('Schießen', () => {
+      if (aimedCell === null || sharedGame()?.revision !== game.revision || moveBusy) return;
+      sound('fire');
+      move('fire', {cell:aimedCell});
+    }, {className:'primary fire-button', hidden:!canAim, disabled:aimedCell === null}));
   const questionKey = (room ? room.instance + '/' + room.round : String(local.id)) + '/' + game.index;
   const questionHidden = dismissedQuestion === questionKey;
   function toggleQuestion(showQuestion) {
@@ -783,10 +812,11 @@ function battlePage() {
           incoming:ownTurn ? undefined : target, scan, impact:feedback?.actor !== mine ? feedback?.cell : undefined}),
         grid('Gegnerische Flotte', settings.size, {side:'enemy', subtitle:labels[1 - mine], ships:self.wrecks, shots:self.shots,
           incoming:ownTurn ? target : undefined, scan, impact:feedback?.actor === mine ? feedback?.cell : undefined,
-          interactive:ownTurn && game.phase === 'target', handler:cell => {
-            if (!cellAvailable(game, settings, cell)) return;
-            sound('fire');
-            move('fire', {cell});
+          interactive:canAim, aimCell:aimedCell, toolbar:shotToolbar, handler:cell => {
+            if (!cellAvailable(game,settings,cell)) return;
+            aim = cell;
+            render();
+            document.querySelector('.side-enemy button[data-cell="' + cell + '"]')?.focus({preventScroll:true});
           }})),
       el('aside', {className:'combat-controls'},
         feedback
@@ -852,7 +882,7 @@ function helpPage() {
     el('li', {}, 'Erstelle eine Lobby und teile Code oder QR-Link. Beide melden sich bereit und der Gastgeber startet. Im Einzelspieler kannst du direkt beginnen.'),
     el('li', {}, 'Platziere deine Schiffe. Du kannst sie drehen, automatisch verteilen oder einzeln antippen und ziehen.'),
     el('li', {}, 'In einem Lernmodus löst du vor jedem regulären Schuss eine Aufgabe. Bei einer falschen Antwort oder nach Ablauf der Zeit wechselt der Zug. Im Modus ohne Fragen kannst du sofort zielen.'),
-    el('li', {}, 'Tippe auf ein freies gegnerisches Feld. Bei einem Treffer bleibst du dran. Bei einem Fehlschuss wechselt der Zug. Treffer sind rot, Fehlschüsse weiß und versenkte Schiffe orange. Wer die gegnerische Flotte zuerst versenkt, gewinnt.')),
+    el('li', {}, 'Wähle ein freies gegnerisches Feld und tippe auf „Schießen“. Bei einem Treffer bleibst du dran. Bei einem Fehlschuss wechselt der Zug. Treffer sind rot, Fehlschüsse weiß und versenkte Schiffe orange. Wer die gegnerische Flotte zuerst versenkt, gewinnt.')),
     el('h3', {}, 'Spezialfähigkeiten'), el('p', {}, 'Wenn aktiviert, gibt es nach je drei richtigen Antworten in Folge eine Ladung (maximal zwei). Pro Zug ist eine Fähigkeit für die Zielphase möglich.'),
     el('ul', {className:'help-list'},
       el('li', {}, 'Radar meldet ungetroffene Schiffsteile in einem 3 × 3-Bereich. Ein regulärer Schuss bleibt.'),
