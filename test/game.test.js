@@ -207,3 +207,28 @@ test('Deutsch, Mathe und Englisch haben eigene Aufgaben und richtige Lösungen',
   assert.equal(questionPool(catalog,'german',1).find(question => question.word === 'Hund').answer,'der');
   assert.equal(questionPool(catalog,'english',1).find(question => question.prompt.includes('„Apfel“')).answer,'apple');
 });
+
+test('Die richtige Antwort wechselt ihre Position innerhalb derselben Partie', () => {
+  for (const mode of ['classic','english']) {
+    const questions = questionPool(catalog,mode,2);
+    for (const seed of [0,42,987654321]) {
+      const positions = [0,0,0,0];
+      const jokerPositions = [0,0];
+      for (let index = 0; index < questions.length; index++) {
+        const question = getQuestion(questions,seed,index);
+        if (question.options.length !== 4) continue;
+        assert.deepEqual(getQuestion(questions,seed,index),question);
+        const correct = question.options.findIndex(option => accepts(question,option));
+        assert.ok(correct >= 0);
+        positions[correct]++;
+        const reduced = getQuestion(questions,seed,index,true);
+        assert.equal(reduced.options.length,2);
+        const jokerCorrect = reduced.options.findIndex(option => accepts(reduced,option));
+        assert.ok(jokerCorrect >= 0);
+        jokerPositions[jokerCorrect]++;
+      }
+      assert.ok(positions.every(count => count > 0), positions);
+      assert.ok(jokerPositions.every(count => count > 0), jokerPositions);
+    }
+  }
+});

@@ -736,14 +736,7 @@ function battlePage() {
   const target = game.phase === 'pending' ? game.pending.cell : undefined;
   const scan = game.pending?.power === 'radar';
   const timerLabel = () => el('span', {id:'timer', className:'timer' + (timer <= 5 ? ' urgent' : '')}, timer + ' s');
-  let question;
-  if (game.phase === 'question') {
-    question = getQuestion(pool, game.seed, game.index);
-    if (game.joker) {
-      const decoy = question.options.find(option => option !== question.answer);
-      question.options = question.options.filter(option => option === question.answer || option === decoy);
-    }
-  }
+  const question = game.phase === 'question' ? getQuestion(pool, game.seed, game.index, game.joker) : null;
   const questionKey = (room ? room.instance + '/' + room.round : String(local.id)) + '/' + game.index;
   const questionHidden = dismissedQuestion === questionKey;
   function toggleQuestion(showQuestion) {

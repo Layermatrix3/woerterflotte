@@ -97,7 +97,7 @@ export function questionPool(catalog, mode = 'mixed', level = 3) {
   });
 }
 
-export function getQuestion(pool, seed, index) {
+export function getQuestion(pool, seed, index, joker = false) {
   const batch = pool.length > 2 ? Math.floor(index / pool.length) : 0;
   const batchRandom = number => seeded((seed + Math.imul(number, 2654435761)) >>> 0);
   const random = batchRandom(batch);
@@ -107,5 +107,12 @@ export function getQuestion(pool, seed, index) {
     if (ordered[0] === previous[previous.length - 1]) [ordered[0], ordered[1]] = [ordered[1], ordered[0]];
   }
   const question = ordered[index % pool.length];
-  return {...question, options: shuffle(question.options, random)};
+  // The deck order is shared across the batch. Each question needs its own option order.
+  const optionSeed = (seed ^ Math.imul(index + 1, 0x9e3779b9)) >>> 0;
+  let options = shuffle(question.options, seeded(optionSeed));
+  if (joker && options.length >= 4) {
+    const decoy = options.find(option => !accepts(question, option));
+    options = shuffle([question.answer, decoy], seeded(optionSeed ^ 0x85ebca6b));
+  }
+  return {...question, options};
 }
