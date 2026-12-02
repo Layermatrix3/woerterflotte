@@ -159,7 +159,7 @@ test('Service Worker enthält alle lokalen Laufzeitressourcen und GitHub-Unterpf
   const read = path => readFileSync(new URL(path, root), 'utf8');
   const manifest = JSON.parse(read('manifest.json'));
   for (const path of [manifest.start_url, manifest.scope, ...manifest.icons.map(icon => icon.src)]) assert.ok(path.startsWith('./'));
-  const scripts = ['app','ui','board','game','questions','subjects','peer-online','battle-view','pages','sounds'];
+  const scripts = ['app','ui','board','game','questions','subjects','peer-online','battle-view','pages','sounds','tutorial'];
   for (const name of scripts) {
     assert.ok(read('sw.js').includes("'" + name + "'"));
     for (const [, imported] of read('js/' + name + '.js').matchAll(/from '\.\/(.+?)'/g)) assert.ok(read('js/' + imported));
@@ -248,4 +248,18 @@ test('Jede Ecke ist gleich oft richtig und aufeinanderfolgende Fragen wechseln d
       assert.equal(new Set(positions.slice(start,start+size)).size,size);
     }
   }
+});
+
+test('Das-oder-dass-Duell bietet zwei gültige Optionen und erklärt die Lösung', () => {
+  const beginner = questionPool(catalog,'dasdass',1);
+  const advanced = questionPool(catalog,'dasdass',3);
+  assert.equal(advanced.length,36);
+  assert.ok(beginner.length < advanced.length);
+  assert.ok(advanced.every(q => q.options.length === 2 && q.options.includes(q.answer) && q.explanation));
+  const game = initialGame({...config,mode:'dasdass'},42,1000);
+  const question = getQuestion(advanced,game.seed,game.index);
+  const wrong = question.answer === 'das' ? 'dass' : 'das';
+  const next = transition(game,{...config,mode:'dasdass'},advanced,0,{type:'answer',revision:0,value:wrong},1500);
+  assert.equal(next.event.answer,question.answer);
+  assert.equal(next.event.explanation,question.explanation);
 });

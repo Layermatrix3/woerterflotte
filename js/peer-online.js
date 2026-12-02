@@ -1,5 +1,5 @@
 import {initialGame, transition, battleReport} from './game.js';
-import {questionPool, validateCatalog} from './questions.js?v=11';
+import {questionPool, validateCatalog} from './questions.js?v=12';
 import {read, store} from './ui.js';
 import {subjectModes} from './subjects.js';
 
@@ -160,7 +160,7 @@ export class PeerOnline {
       peer.on('error', onPeerError);
       channel.on('open', () => {
         const hello = () => {
-          if (channel.open) channel.send({type:'hello',uid:this.uid,name:this.guestName,version:2});
+          if (channel.open) channel.send({type:'hello',uid:this.uid,name:this.guestName,version:2,dasdass:true});
         };
         helloTimer = setInterval(hello, 1150);
         hello();
@@ -211,7 +211,8 @@ export class PeerOnline {
     if (!message || !this.room) return;
     if (this.room.stage === 'closed' && message.type !== 'hello') return;
     if (message.type === 'hello') {
-      if (message.version !== 2 && ['plain',...subjectModes].includes(this.room.config.mode)) {
+      if ((this.room.config.mode === 'dasdass' && message.dasdass !== true) ||
+          (message.version !== 2 && ['plain',...subjectModes].includes(this.room.config.mode))) {
         channel.send({type:'refused',reason:'update'});
         setTimeout(() => channel.close(), 200);
         return;

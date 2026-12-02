@@ -1,5 +1,5 @@
 import {el, button, section, row, field, select, read, store, backLink} from './ui.js';
-import {types, modes, levels, questionPool, getQuestion, validateCatalog} from './questions.js?v=11';
+import {types, modes, levels, questionPool, getQuestion, validateCatalog} from './questions.js?v=12';
 import {shipSpecs, randomFleet, placement, coordinates, chooseShot} from './board.js';
 import {powers, initialGame, transition, summary, cellAvailable} from './game.js';
 import {connect, seed, validCode, roomCode} from './peer-online.js';
@@ -7,6 +7,7 @@ import {soundsPage, learnPage, teacherPage} from './pages.js';
 import {sound, soundSettings} from './sounds.js';
 import {turnDetails, hullTiles, battleNotice} from './battle-view.js';
 import {subjectModes} from './subjects.js';
+import {tutorialPage} from './tutorial.js';
 
 const app = document.querySelector('#app');
 const toast = document.querySelector('#toast');
@@ -155,6 +156,11 @@ function prepare(settings, questions) {
 
 function savedCatalog() {
   return validateCatalog(read('catalog', catalog));
+}
+
+function finishTutorial() {
+  try { store('tutorial-seen', true); } catch { /* The tutorial can still be skipped in this session. */ }
+  goHome();
 }
 
 function goHome() {
@@ -388,7 +394,7 @@ function homePage() {
     el('nav', {className:'menu-grid', ariaLabel:'Hauptmenü'},
       actions.map(([label, target], index) => button(el('span', {}, el('span', {className:'menu-icon', ariaHidden:'true'},
         ['⊕','⌗','◈','≡','▤','⚙','◇'][index]), label), () => openPage(target), {className:'menu-button'}))),
-    el('footer', {}, 'WÖRTERFLOTTE', el('span', {}, 'Für den Unterricht · Version 11')));
+    el('footer', {}, 'WÖRTERFLOTTE', el('span', {}, 'Für den Unterricht · Version 12')));
 }
 
 function openPage(target) {
@@ -842,7 +848,7 @@ function resultsPage(game) {
 }
 
 function helpPage() {
-  return section('Spielanleitung', el('ol', {className:'help-list'},
+  return section('Spielanleitung', button('Mitmach-Tutorial starten', () => show('tutorial'), {className:'primary'}), el('ol', {className:'help-list'},
     el('li', {}, 'Erstelle eine Lobby und teile Code oder QR-Link. Beide melden sich bereit und der Gastgeber startet. Im Einzelspieler kannst du direkt beginnen.'),
     el('li', {}, 'Platziere deine Schiffe. Du kannst sie drehen, automatisch verteilen oder einzeln antippen und ziehen.'),
     el('li', {}, 'In einem Lernmodus löst du vor jedem regulären Schuss eine Aufgabe. Bei einer falschen Antwort oder nach Ablauf der Zeit wechselt der Zug. Im Modus ohne Fragen kannst du sofort zielen.'),
@@ -859,7 +865,7 @@ function render() {
   if (!catalog) return;
   const pages = {
     home:homePage, create:() => configurePage(false), join:joinPage, solo:() => configurePage(true), room:roomPage,
-    setup:setupPage, battle:battlePage, help:helpPage, settings:() => soundsPage(goHome, updateSound),
+    setup:setupPage, battle:battlePage, help:helpPage, tutorial:() => tutorialPage(finishTutorial), settings:() => soundsPage(goHome, updateSound),
     teacher:() => teacherPage(savedCatalog(), catalog, changed => {
       if (changed) selection = {...defaults, ...read('options', {})};
       goHome();
@@ -882,7 +888,7 @@ function updateSound() {
 }
 
 document.addEventListener('click', event => { if (event.target.closest('button')) sound('click'); }, true);
-document.querySelector('#home').addEventListener('click', goHome);
+document.querySelector('#home').addEventListener('click', () => page === 'tutorial' ? finishTutorial() : goHome());
 mute.addEventListener('click', () => {
   soundSettings.muted = !soundSettings.muted;
   updateSound();
@@ -900,7 +906,7 @@ async function startApp() {
     const response = await fetch('./data/fremdwoerter.json');
     if (!response.ok) throw Error('Der Fremdwörterkatalog konnte nicht geladen werden.');
     catalog = validateCatalog(await response.json());
-    show(validCode(initialCode) ? 'join' : 'home');
+    show(validCode(initialCode) ? 'join' : read('tutorial-seen', false) ? 'home' : 'tutorial');
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   } catch (error) {
     app.replaceChildren(section('Wörterflotte konnte nicht starten', el('p', {},

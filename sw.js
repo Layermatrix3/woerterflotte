@@ -1,7 +1,7 @@
-const CACHE = 'woerterflotte-v11';
-const ASSETS = ['./js/app.js?v=11', './js/questions.js?v=11', './', './index.html', './css/style.css', './manifest.json', './assets/ship.svg',
+const CACHE = 'woerterflotte-v12';
+const ASSETS = ['./js/app.js?v=12', './js/questions.js?v=12', './', './index.html', './css/style.css', './manifest.json', './assets/ship.svg',
   './js/vendor/peerjs.min.js', './js/vendor/qrcode.js', './assets/radar.svg', './assets/touch.png', './data/fremdwoerter.json',
-  ...['app','ui','board','game','questions','subjects','peer-online','battle-view','pages','sounds'].map(name => './js/' + name + '.js')];
+  ...['app','ui','board','game','questions','subjects','peer-online','battle-view','pages','sounds','tutorial'].map(name => './js/' + name + '.js')];
 const urls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(new URL(path, self.registration.scope), {cache:'reload'})))).then(() => self.skipWaiting()));

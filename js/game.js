@@ -1,4 +1,4 @@
-import {accepts, getQuestion} from './questions.js?v=11';
+import {accepts, getQuestion} from './questions.js?v=12';
 import {neighbors} from './board.js';
 
 export const powers = {radar:'Radar', double:'Doppelschuss', air:'Luftangriff', shield:'Schutzschild', joker:'Joker'};
@@ -131,7 +131,7 @@ export function transition(previous, config, pool, actor, action, now, board, re
         stats.wrong++;
         stats.streak = 0;
         (attacker.errors ||= []).push({word: question.word, prompt: question.prompt, answer: question.answer});
-        game.event = {kind: type === 'timeout' ? 'timeout' : 'wrong', actor: game.turn, answer: question.answer};
+        game.event = {kind: type === 'timeout' ? 'timeout' : 'wrong', actor: game.turn, answer: question.answer, ...(question.explanation ? {explanation:question.explanation} : {})};
         nextTurn(game, config, now);
       }
     } else if (type === 'power') {

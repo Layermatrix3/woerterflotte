@@ -46,7 +46,7 @@ export function battleNotice(game, mine, names) {
   const own = event.actor === mine;
   const opponent = names[event.actor];
   const next = game.turn === mine ? 'Du bist dran.' : names[game.turn] + ' ist dran.';
-  const solution = event.answer ? 'Richtige Lösung: ' + event.answer : '';
+  const solution = event.answer ? 'Richtige Lösung: ' + event.answer + (event.explanation ? ' · ' + event.explanation : '') : '';
   const notices = {
     right:['good','✓',own ? 'Richtig!' : opponent + ' antwortet richtig!',own ? 'Du darfst schießen.' : 'Ein Schuss ist freigeschaltet.'],
     wrong:['bad','×',own ? 'Falsch!' : opponent + ' antwortet falsch!',solution],
@@ -60,5 +60,5 @@ export function battleNotice(game, mine, names) {
   const entry = notices[event.kind];
   if (!entry) return null;
   const [tone,symbol,title,detail] = entry;
-  return {tone,symbol,title,detail,duration:solution ? 1550 : 1050};
+  return {tone,symbol,title,detail,duration:event.explanation ? 3600 : solution ? 1550 : 1050};
 }

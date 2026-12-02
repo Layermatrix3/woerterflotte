@@ -375,3 +375,11 @@ fieldset button { margin-top:.65rem; }
   to { opacity:1; transform:none; }
 }
 .question-exit { margin-top:1rem; }
+
+.tutorial-content { display:grid; gap:.65rem; max-width:42rem; }
+.tutorial-content p { margin:0; }
+.tutorial-content > button { justify-self:start; }
+.tutorial-prompt { font-size:clamp(1.3rem,4vw,2rem); font-weight:750; }
+.tutorial-feedback { color:var(--accent); min-height:1.4em; }
+.tutorial-grid { width:min(100%,14rem); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
+.tutorial-grid button { aspect-ratio:1; }
