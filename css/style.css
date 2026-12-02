@@ -343,15 +343,71 @@ fieldset button { margin-top:.65rem; }
 .tutorial-grid { width:min(100%,14rem); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
 .tutorial-grid button { aspect-ratio:1; }
 
-body:has(.home-shell) { background:var(--bg); }
-.home-shell { max-width:860px; margin-inline:auto; }
-.home-intro { padding:clamp(1.35rem,5vw,3rem) 0; border-bottom:1px solid var(--border); }
-.home-intro h1 { font-size:clamp(2.35rem,6vw,4.2rem); letter-spacing:-.05em; margin:0 0 .45rem; line-height:1.04; }
-.home-intro p { margin:0 0 1.4rem; max-width:37ch; color:var(--muted); font-size:1.06rem; }
-.home-play,.home-links { display:flex; flex-wrap:wrap; gap:.55rem; }
-.home-play button,.home-links button { min-height:48px; }
-.home-resume { margin-top:.6rem; }
-.home-links { padding-block:1.4rem; }
+/* Startmenü; Farben der Spielansichten bleiben unverändert. */
+.home-shell { max-width:1100px; margin-inline:auto; }
+.home-intro {
+  position:relative; isolation:isolate; display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); align-items:center;
+  min-height:clamp(240px,30vw,355px); overflow:hidden;
+  border:1px solid #33586c; border-radius:clamp(17px,3vw,30px);
+  background:linear-gradient(112deg,#0b2536 0%,#122f42 59%,#0b2637 100%);
+  box-shadow:0 20px 58px #04101937;
+}
+.home-copy { padding:clamp(1.25rem,4vw,3rem); padding-right:0; z-index:1; }
+.home-intro .home-kicker {
+  margin:0 0 .85rem; color:#83efda; font:750 .73rem/1.35 ui-monospace,Menlo,monospace;
+  text-transform:uppercase; letter-spacing:.14em;
+}
+.home-intro h1 {
+  margin:0 0 .8rem; color:#f4fffe; font-size:clamp(2.35rem,6.3vw,5.2rem);
+  line-height:1; letter-spacing:-.064em; overflow-wrap:normal;
+}
+.home-intro .home-description { max-width:39ch; margin:0; color:#c2dbe5; font-size:clamp(.97rem,1.65vw,1.12rem); }
+.home-chart { display:block; width:100%; height:auto; }
+.home-section { margin-top:clamp(1.1rem,3vw,1.7rem); }
+.home-section h2 { font-size:1.04rem; letter-spacing:0; margin-bottom:.65rem; }
+.home-play,.home-links { display:grid; gap:.68rem; }
+.home-play { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.home-links { grid-template-columns:repeat(4,minmax(0,1fr)); }
+button.home-mode,button.home-link { display:flex; align-items:center; gap:.7rem; text-align:left; min-width:0; }
+button.home-mode { min-height:82px; padding:.75rem; background:var(--surface); border-radius:15px; }
+button.home-mode-primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.home-mode-icon,.home-link-icon {
+  display:grid; flex:none; place-items:center; width:2.1rem; height:2.1rem; border-radius:.57rem;
+  font:750 1rem/1 ui-monospace,Menlo,monospace; color:var(--accent); background:var(--raise);
+}
+.home-mode-primary .home-mode-icon { color:inherit; background:#072f2a24; }
+:root[data-theme="light"] .home-mode-primary .home-mode-icon { background:#ffffff25; }
+@media (prefers-color-scheme:light) {
+  :root[data-theme="system"] .home-mode-primary .home-mode-icon { background:#ffffff25; }
+}
+.home-mode-copy { min-width:0; flex:1; line-height:1.24; }
+.home-mode-copy strong,.home-mode-copy small { display:block; }
+.home-mode-copy small { margin-top:.24rem; font-size:.79rem; font-weight:550; color:var(--muted); }
+.home-mode-primary small { color:inherit; }
+.home-arrow { flex:none; font-size:1.1rem; }
+button.home-link { min-height:56px; padding:.55rem .65rem; background:var(--surface); font-size:.91rem; line-height:1.2; }
+.home-link-icon { width:1.85rem; height:1.85rem; font-size:.87rem; }
+.home-resume { margin-top:.7rem; }
+.home-shell footer { margin-top:1.3rem; }
+@media (hover:hover) {
+  button.home-mode-primary:hover:not(:disabled) { box-shadow:inset 0 0 0 2px var(--accent-ink); }
+}
+@media (max-width:780px) {
+  .home-links { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  button.home-mode { gap:.45rem; padding:.65rem; }
+  .home-arrow { display:none; }
+}
+@media (max-width:590px) {
+  .home-intro { grid-template-columns:1fr; min-height:0; }
+  .home-copy { padding:1.4rem 1.15rem 0; }
+  .home-intro h1 { font-size:clamp(2.17rem,9.3vw,3.8rem); margin-bottom:.5rem; }
+  .home-intro .home-kicker { margin-bottom:.55rem; }
+  .home-chart { height:clamp(104px,34vw,165px); object-fit:contain; object-position:right center; }
+  .home-play { grid-template-columns:1fr; gap:.52rem; }
+  button.home-mode { min-height:62px; padding:.55rem .72rem; gap:.68rem; }
+  .home-arrow { display:block; }
+}
 
 .setup-layout { grid-template-columns:minmax(8rem,.72fr) minmax(0,1.55fr); }
 .setup-layout .board-panel { width:100%; }
