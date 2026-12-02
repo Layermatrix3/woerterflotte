@@ -707,17 +707,18 @@ function battlePage() {
     }
   }
   return el('div', {className:'battle'},
-    el('div', {className:'battle-top'},
-      el('div', {}, el('span', {className:'kicker'}, modes[settings.mode]), el('h2', {}, labels[mine] + ' gegen ' + labels[1 - mine])),
-      el('div', {className:'turn-label' + (ownTurn ? ' your-turn' : '')}, 'Zug ' + (game.index + 1) + ' · ' + (ownTurn ? 'Du' : labels[game.turn]))),
+    el('div', {className:'battle-top'}, el('span', {className:'kicker'}, modes[settings.mode])),
     el('div', {className:'turn-banner ' + (ownTurn ? 'turn-own' : 'turn-other'), role:'status'},
-      el('strong', {}, activity.title), el('span', {}, activity.instruction)),
+      el('div', {className:'turn-players'}, labels.map((_, seat) => {
+        const player = seat === 0 ? mine : 1 - mine;
+        const active = player === game.turn && game.phase !== 'over';
+        return el('div', {className:'turn-player' + (active ? ' is-active' : ''), ariaCurrent:active ? 'true' : null},
+          el('span', {className:'turn-player-name'}, seat === 0 ? 'DU · ' + labels[player] : labels[player]),
+          active ? el('span', {className:'turn-indicator'}, 'Am Zug') : null);
+      })),
+      el('div', {className:'turn-instruction'}, el('strong', {}, activity.title), el('span', {}, activity.instruction))),
     code ? el('p', {id:'reconnecting', className:'notice', hidden:true}, 'Verbindung unterbrochen. Online-Aktionen werden nach der Wiederverbindung freigegeben.') : null,
     code && !board.length ? el('p', {className:'notice'}, 'Deine Flotte fehlt im lokalen Speicher. Öffne die Partie auf dem Gerät, auf dem du sie platziert hast.') : null,
-    el('div', {className:'metrics'},
-      ['Eigene Schiffe ' + (settings.count - other.stats.sunk), 'Gegnerische Schiffe ' + (settings.count - self.stats.sunk),
-        'Richtig ' + stats.right, 'Falsch ' + stats.wrong, 'Trefferquote ' + stats.accuracy + '%',
-        'Ø Antwortzeit ' + stats.average.toFixed(1).replace('.', ',') + ' s'].map(item => el('span', {}, item))),
     el('div', {className:'combat-layout'},
       el('div', {className:'boards'},
         grid('Deine Flotte', settings.size, {side:'mine', subtitle:labels[mine], ships:board, shots:other.shots,
@@ -741,6 +742,10 @@ function battlePage() {
               el('p', {className:'muted'}, 'Die Antwort wird eingetippt.')) : null,
         self.scan ? el('p', {className:'muted'}, 'Letzter Scan um ' + coordinates(self.scan.cell, settings.size) + ': ' + self.scan.count + ' ungetroffene Schiffsteile.') : null,
         powerBar(game))),
+    el('div', {className:'metrics'},
+      ['Eigene Schiffe ' + (settings.count - other.stats.sunk), 'Gegnerische Schiffe ' + (settings.count - self.stats.sunk),
+        'Richtig ' + stats.right, 'Falsch ' + stats.wrong, 'Trefferquote ' + stats.accuracy + '%',
+        'Ø Antwortzeit ' + stats.average.toFixed(1).replace('.', ',') + ' s'].map(item => el('span', {}, item))),
     row(code ? leaveButton() : null, backLink(goHome)));
 }
 

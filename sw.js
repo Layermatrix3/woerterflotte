@@ -1,4 +1,4 @@
-const CACHE = 'woerterflotte-v6';
+const CACHE = 'woerterflotte-v7';
 const ASSETS = ['./', './index.html', './css/style.css', './manifest.json', './assets/ship.svg',
   './js/vendor/peerjs.min.js', './js/vendor/qrcode.js', './assets/radar.svg', './assets/touch.png', './data/fremdwoerter.json',
   ...['app','ui','board','game','questions','subjects','peer-online','battle-view','pages','sounds'].map(name => './js/' + name + '.js')];

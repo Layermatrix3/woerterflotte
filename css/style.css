@@ -259,3 +259,59 @@ fieldset button { margin-top:.65rem; }
   from { transform:translateY(-28%) scale(.78); opacity:.5; }
   to { transform:none; opacity:1; }
 }
+
+.battle-top { min-height:1.35rem; }
+.turn-banner {
+  position:sticky;
+  top:max(.35rem,env(safe-area-inset-top));
+  z-index:5;
+  gap:.52rem;
+  padding:.55rem .65rem .62rem;
+  border-left:1px solid var(--border);
+  box-shadow:0 6px 18px #0003;
+}
+.turn-banner.turn-other { border-left-color:var(--border); }
+.turn-players { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+.turn-player {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.2rem .55rem;
+  min-height:2.4rem;
+  min-width:0;
+  padding:.35rem .58rem;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--deep);
+}
+.turn-player-name { font-weight:750; overflow-wrap:anywhere; }
+.turn-player.is-active { border-color:var(--accent); background:var(--raise); }
+.turn-player.is-active .turn-player-name { color:var(--text); }
+.turn-other .turn-player.is-active { border-color:var(--orange); }
+.turn-banner .turn-indicator { border-radius:999px; padding:.12rem .45rem; background:var(--accent); color:var(--accent-ink); font-size:.8rem; font-weight:800; white-space:nowrap; }
+.turn-other .turn-indicator { color:var(--deep); background:var(--orange); }
+.turn-instruction { display:flex; flex-wrap:wrap; align-items:baseline; gap:.1rem .7rem; }
+.turn-instruction strong { line-height:1.24; }
+.turn-instruction span { font-size:.91rem; }
+.board-panel.board-active button.sea:active, .setup-layout button.cell:active {
+  outline:2px solid var(--accent);
+  outline-offset:-2px;
+  transform:none;
+}
+@media (min-width:600px) and (max-width:1450px) and (pointer:coarse) {
+  .combat-layout { grid-template-columns:minmax(0,1fr); gap:.7rem; }
+  .combat-controls { grid-row:1; padding:.65rem; }
+  .combat-controls .options, .watching-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .combat-controls .options button, .setup-controls button { min-height:48px; }
+  .boards { gap:.8rem; }
+  .board-grid { gap:1px; }
+  .board-heading h3 { font-size:clamp(1rem,2.1vw,1.3rem); }
+  .setup-layout { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+  .setup-layout .board-panel { width:100%; }
+}
+@media (max-width:599px) {
+  .boards { grid-template-columns:minmax(0,1fr); }
+  .boards .board-panel { width:min(100%,460px); }
+  .boards .side-enemy { grid-row:1; }
+}
