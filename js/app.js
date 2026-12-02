@@ -32,6 +32,8 @@ let vertical = false;
 let local;
 let showingRoom = false;
 let seenGame = '';
+let seenTurn = '';
+let dismissedQuestion = null;
 let busy = false;
 let moveBusy = false;
 let resolveBusy = false;
@@ -46,7 +48,7 @@ function hideGameNotice() {
   gameNotice.hidden = true;
 }
 
-function showGameNotice(notice) {
+function showGameNotice(notice, nextNotice) {
   hideGameNotice();
   gameNotice.className = 'game-notice notice-' + notice.tone;
   gameNotice.replaceChildren(el('div', {className:'game-notice-content'},
@@ -54,7 +56,7 @@ function showGameNotice(notice) {
     el('strong', {}, notice.title),
     notice.detail ? el('span', {className:'game-notice-detail'}, notice.detail) : null));
   gameNotice.hidden = false;
-  noticeTimer = setTimeout(hideGameNotice, notice.duration);
+  noticeTimer = setTimeout(() => nextNotice ? showGameNotice(nextNotice) : hideGameNotice(), notice.duration);
 }
 
 gameNotice.addEventListener('click', hideGameNotice);
@@ -221,7 +223,7 @@ function attachRoom(newCode) {
       room.stage === 'setup' ? 'setup' : 'battle';
     const current = page;
     if (changedRound) showingRoom = false;
-    observe();
+    observe(stage === 'battle');
     if (stage !== current) show(stage);
     else if (stage !== 'learn') render();
     schedule();
@@ -255,10 +257,11 @@ function updatePresence() {
   if (offline) offline.hidden = online.online && !roomError;
 }
 
-function observe() {
+function observe(inBattle = page === 'battle') {
   const game = sharedGame();
   if (!game) return;
-  const key = (room ? room.instance + '/' + room.round : local.id) + '/' + game.revision;
+  const match = room ? room.instance + '/' + room.round : String(local.id);
+  const key = match + '/' + game.revision;
   if (key === seenGame) return;
   seenGame = key;
   const event = game.event;
@@ -271,8 +274,17 @@ function observe() {
       sound(event.kind);
     }
   }
-  const notice = page === 'battle' && game.revision > 0 ? battleNotice(game,role(),names()) : null;
-  if (notice) showGameNotice(notice);
+  const notice = inBattle && game.revision > 0 ? battleNotice(game,role(),names()) : null;
+  const turnKey = match + '/' + game.turn;
+  const turnChanged = seenTurn !== turnKey;
+  seenTurn = turnKey;
+  const turnNotice = inBattle && turnChanged && game.phase !== 'over' ? {
+    tone:game.turn === role() ? 'good' : 'water', symbol:'➜',
+    title:game.turn === role() ? 'Du bist dran!' : names()[game.turn] + ' ist dran!',
+    detail:turnDetails(game,role(),names(),config().size).instruction, duration:800
+  } : null;
+  if (notice) showGameNotice(notice,turnNotice);
+  else if (turnNotice) showGameNotice(turnNotice);
   if (game.phase === 'over') {
     const delay = notice?.duration || 0;
     resultsAfter = performance.now() + delay;
@@ -675,6 +687,7 @@ function setupPage() {
             local.game = initialGame(settings, seed(), Date.now());
             feedback = null;
             show('battle');
+            observe();
             schedule();
           }
         }), {className:'primary', disabled:locked || !complete}))),
@@ -731,7 +744,27 @@ function battlePage() {
       question.options = question.options.filter(option => option === question.answer || option === decoy);
     }
   }
+  const questionKey = (room ? room.instance + '/' + room.round : String(local.id)) + '/' + game.index;
+  const questionHidden = dismissedQuestion === questionKey;
+  function toggleQuestion(showQuestion) {
+    dismissedQuestion = showQuestion ? null : questionKey;
+    render();
+  }
+  const fullQuestion = question ? el('section', {hidden:questionHidden, className:'question-screen ' + (ownTurn ? 'question-own' : 'question-other'), ariaLabel:ownTurn ? 'Deine Aufgabe' : 'Aufgabe der anderen Person'},
+    el('div', {className:'question-screen-inner'},
+      el('div', {className:'question-screen-heading'}, el('span', {className:'question-emblem', ariaHidden:'true'}, '?'),
+        el('div', {}, el('span', {className:'kicker'}, modes[settings.mode]),
+          el('h2', {}, ownTurn ? 'Du bist dran!' : labels[1 - mine] + ' ist dran!'))),
+      question && ownTurn ? questionBlock(question, value => move('answer', {value}), timerLabel()) :
+          question ? el('div', {className:'question watching-question'},
+            row(el('span', {className:'kicker'}, 'Frage an ' + labels[1 - mine]), timerLabel()),
+            el('h3', {}, question.prompt),
+            question.options.length ? el('ul', {className:'watching-options'}, question.options.map(option => el('li', {}, option))) :
+              el('p', {className:'muted'}, 'Die Antwort wird eingetippt.')) : null,
+      powerBar(game),
+      button('Spielfeld ansehen', () => toggleQuestion(false), {className:'ghost question-exit'}))) : null;
   return el('div', {className:'battle'},
+    fullQuestion,
     el('div', {className:'battle-top'}, el('span', {className:'kicker'}, modes[settings.mode])),
     el('div', {className:'turn-banner ' + (ownTurn ? 'turn-own' : 'turn-other'), role:'status'},
       el('div', {className:'turn-players'}, labels.map((_, seat) => {
@@ -741,7 +774,8 @@ function battlePage() {
           el('span', {className:'turn-player-name'}, seat === 0 ? 'DU · ' + labels[player] : labels[player]),
           active ? el('span', {className:'turn-indicator'}, 'Am Zug') : null);
       })),
-      el('div', {className:'turn-instruction'}, el('strong', {}, activity.title), el('span', {}, activity.instruction))),
+      el('div', {className:'turn-instruction'}, el('strong', {}, activity.title), el('span', {}, activity.instruction),
+        question && questionHidden ? button('Frage öffnen', () => toggleQuestion(true), {className:'small'}) : null)),
     code ? el('p', {id:'reconnecting', className:'notice', hidden:true}, 'Verbindung unterbrochen. Online-Aktionen werden nach der Wiederverbindung freigegeben.') : null,
     code && !board.length ? el('p', {className:'notice'}, 'Deine Flotte fehlt im lokalen Speicher. Öffne die Partie auf dem Gerät, auf dem du sie platziert hast.') : null,
     el('div', {className:'combat-layout'},
@@ -759,14 +793,8 @@ function battlePage() {
         feedback
           ? el('div', {className:'battle-feedback ' + feedback.kind}, feedback.actor === mine ? feedback.label : feedback.kind === 'right' ? labels[1 - mine] + ' hat richtig geantwortet.' :
             ['wrong','timeout'].includes(feedback.kind) ? labels[1 - mine] + ' hat keine richtige Antwort abgegeben. ' + feedback.label : feedback.label) : null,
-        question && ownTurn ? questionBlock(question, value => move('answer', {value}), timerLabel()) :
-          question ? el('div', {className:'question watching-question'},
-            row(el('span', {className:'kicker'}, 'Frage an ' + labels[1 - mine]), timerLabel()),
-            el('h3', {}, question.prompt),
-            question.options.length ? el('ul', {className:'watching-options'}, question.options.map(option => el('li', {}, option))) :
-              el('p', {className:'muted'}, 'Die Antwort wird eingetippt.')) : null,
         self.scan ? el('p', {className:'muted'}, 'Letzter Scan um ' + coordinates(self.scan.cell, settings.size) + ': ' + self.scan.count + ' ungetroffene Schiffsteile.') : null,
-        powerBar(game))),
+        question ? null : powerBar(game))),
     el('div', {className:'metrics'},
       ['Eigene Schiffe ' + (settings.count - other.stats.sunk), 'Gegnerische Schiffe ' + (settings.count - self.stats.sunk),
         'Richtig ' + stats.right, 'Falsch ' + stats.wrong, 'Trefferquote ' + stats.accuracy + '%',
