@@ -5,7 +5,7 @@ import {powers, initialGame, transition, summary, cellAvailable} from './game.js
 import {connect, seed, validCode, roomCode} from './peer-online.js';
 import {soundsPage, learnPage, teacherPage} from './pages.js';
 import {sound, soundSettings} from './sounds.js';
-import {turnDetails, hullTiles} from './battle-view.js';
+import {turnDetails, hullTiles, battleNotice} from './battle-view.js';
 import {subjectModes} from './subjects.js';
 
 const app = document.querySelector('#app');
@@ -37,6 +37,28 @@ let moveBusy = false;
 let resolveBusy = false;
 let aiTimer;
 let toastTimer;
+let noticeTimer;
+const gameNotice = el('div', {className:'game-notice', hidden:true, role:'status'});
+document.body.append(gameNotice);
+
+function hideGameNotice() {
+  clearTimeout(noticeTimer);
+  gameNotice.hidden = true;
+}
+
+function showGameNotice(notice) {
+  hideGameNotice();
+  gameNotice.className = 'game-notice notice-' + notice.tone;
+  gameNotice.replaceChildren(el('div', {className:'game-notice-content'},
+    el('span', {className:'game-notice-symbol', ariaHidden:'true'}, notice.symbol),
+    el('strong', {}, notice.title),
+    notice.detail ? el('span', {className:'game-notice-detail'}, notice.detail) : null));
+  gameNotice.hidden = false;
+  noticeTimer = setTimeout(hideGameNotice, notice.duration);
+}
+
+gameNotice.addEventListener('click', hideGameNotice);
+document.addEventListener('keydown', event => { if (event.key === 'Escape') hideGameNotice(); });
 let feedback;
 let resultsAfter = 0;
 let learnFilter;
@@ -107,6 +129,7 @@ function names() { return code ? [room.host.name, room.guest?.name || 'Gast'] : 
 function boardKey(target = room) { return 'board-' + code + '-' + target.instance + '-' + target.round + '-' + online.uid; }
 
 function show(id) {
+  if (id !== 'battle') hideGameNotice();
   page = id;
   render();
   window.scrollTo(0, 0);
@@ -246,17 +269,19 @@ function observe() {
     feedback = {label: label + detail, kind:event.kind, cell:event.cell, actor:event.actor};
     if (event.actor === role() || !['right','wrong','timeout'].includes(event.kind)) {
       sound(event.kind);
-      if (game.revision > 0) notify(label + detail);
     }
   }
+  const notice = page === 'battle' && game.revision > 0 ? battleNotice(game,role(),names()) : null;
+  if (notice) showGameNotice(notice);
   if (game.phase === 'over') {
-    resultsAfter = performance.now() + 850;
+    const delay = notice?.duration || 0;
+    resultsAfter = performance.now() + delay;
     setTimeout(() => {
       if (page === 'battle' && seenGame === key) {
         sound(game.winner === role() ? 'win' : 'lose');
         render();
       }
-    }, 860);
+    }, delay + 15);
   }
 }
 
@@ -732,7 +757,7 @@ function battlePage() {
           }})),
       el('aside', {className:'combat-controls'},
         feedback
-          ? el('div', {className:'battle-feedback ' + feedback.kind, role:'status'}, feedback.actor === mine ? feedback.label : feedback.kind === 'right' ? labels[1 - mine] + ' hat richtig geantwortet.' :
+          ? el('div', {className:'battle-feedback ' + feedback.kind}, feedback.actor === mine ? feedback.label : feedback.kind === 'right' ? labels[1 - mine] + ' hat richtig geantwortet.' :
             ['wrong','timeout'].includes(feedback.kind) ? labels[1 - mine] + ' hat keine richtige Antwort abgegeben. ' + feedback.label : feedback.label) : null,
         question && ownTurn ? questionBlock(question, value => move('answer', {value}), timerLabel()) :
           question ? el('div', {className:'question watching-question'},

@@ -32,3 +32,33 @@ export function hullTiles(ships, size) {
   }
   return tiles;
 }
+
+export function battleNotice(game, mine, names) {
+  const event = game.event;
+  if (game.phase === 'over') return {
+    tone:game.winner === mine ? 'good' : 'bad',
+    symbol:game.winner === mine ? '★' : '⚓',
+    title:game.winner === mine ? 'Du hast gewonnen!' : names[game.winner] + ' gewinnt!',
+    detail:event?.sunk?.join(', ') || '',
+    duration:1500
+  };
+  if (!event) return null;
+  const own = event.actor === mine;
+  const opponent = names[event.actor];
+  const next = game.turn === mine ? 'Du bist dran.' : names[game.turn] + ' ist dran.';
+  const solution = event.answer ? 'Richtige Lösung: ' + event.answer : '';
+  const notices = {
+    right:['good','✓',own ? 'Richtig!' : opponent + ' antwortet richtig!',own ? 'Du darfst schießen.' : 'Ein Schuss ist freigeschaltet.'],
+    wrong:['bad','×',own ? 'Falsch!' : opponent + ' antwortet falsch!',solution],
+    timeout:['bad','◷','Zeit abgelaufen!',solution],
+    hit:['shot','✦','Treffer!',next],
+    sunk:['shot','✹','Schiff versenkt!',event.sunk?.join(', ') || next],
+    miss:['water','≈','Wasser!',next],
+    radar:['water','⌖','Radar ausgewertet',next],
+    blocked:['water','⬡','Schuss abgewehrt!',next]
+  };
+  const entry = notices[event.kind];
+  if (!entry) return null;
+  const [tone,symbol,title,detail] = entry;
+  return {tone,symbol,title,detail,duration:solution ? 1550 : 1050};
+}

@@ -315,3 +315,23 @@ fieldset button { margin-top:.65rem; }
   .boards .board-panel { width:min(100%,460px); }
   .boards .side-enemy { grid-row:1; }
 }
+
+.game-notice {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:max(1.5rem,env(safe-area-inset-top)) max(1.5rem,env(safe-area-inset-right)) max(1.5rem,env(safe-area-inset-bottom)) max(1.5rem,env(safe-area-inset-left));
+  background:#082335f5;
+  color:#fff;
+  --notice-accent:#abddff;
+}
+.game-notice.notice-good { background:#064335f5; --notice-accent:#b2ffe3; }
+.game-notice.notice-bad { background:#532136f5; --notice-accent:#ffcadb; }
+.game-notice.notice-shot { background:#512e1af5; --notice-accent:#ffddaa; }
+.game-notice-content { display:grid; justify-items:center; gap:.3rem; max-width:42rem; min-width:0; animation:appear .18s ease-out both; }
+.game-notice-symbol { color:var(--notice-accent); font-size:clamp(2.4rem,9vw,6rem); line-height:1; }
+.game-notice strong { font-size:clamp(2rem,7vw,4.7rem); line-height:1.04; overflow-wrap:anywhere; }
+.game-notice-detail { font-size:clamp(1.05rem,3vw,1.8rem); margin-top:.4rem; overflow-wrap:anywhere; color:var(--notice-accent); }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {turnDetails, hullTiles} from '../js/battle-view.js';
+import {turnDetails, hullTiles, battleNotice} from '../js/battle-view.js';
 
 test('Beide Seiten bekommen passende Anweisungen zu Frage, Zielwahl und Schuss', () => {
   const names = ['Ada','Kim'];
@@ -22,4 +22,14 @@ test('Schiffe werden korrekt ausgerichtet und nur über ihre eigenen Felder geze
   assert.equal(tiles.get(5).part,'bow');
   assert.equal(tiles.get(5).direction,'horizontal');
   assert.equal(tiles.has(0),false);
+});
+
+test('Vollbildmeldung zeigt Antwort, Treffer, Zugwechsel und Ergebnis aus eigener Sicht', () => {
+  const names = ['Ada','Kim'];
+  assert.equal(battleNotice({event:{kind:'right',actor:0}},0,names).title,'Richtig!');
+  assert.match(battleNotice({event:{kind:'wrong',actor:1,answer:'der'}},0,names).detail,/der/);
+  assert.equal(battleNotice({event:{kind:'miss',actor:0},turn:1},0,names).detail,'Kim ist dran.');
+  assert.equal(battleNotice({event:{kind:'hit',actor:0},turn:0},0,names).title,'Treffer!');
+  assert.equal(battleNotice({phase:'over',winner:0},0,names).title,'Du hast gewonnen!');
+  assert.equal(battleNotice({phase:'target'},0,names),null);
 });
