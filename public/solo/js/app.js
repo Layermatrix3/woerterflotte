@@ -165,15 +165,7 @@ function finishTutorial() {
 }
 
 function goHome() {
-  if (code) {
-    online.unwatch();
-    room = null;
-    code = null;
-    present = {};
-  }
-  local = null;
-  showingRoom = false;
-  show('home');
+  location.assign('../');
 }
 
 function clearLobby() {
@@ -951,8 +943,11 @@ async function startApp() {
     const response = await fetch('./data/fremdwoerter.json');
     if (!response.ok) throw Error('Der Fremdwörterkatalog konnte nicht geladen werden.');
     catalog = validateCatalog(await response.json());
-    show(validCode(initialCode) ? 'join' : read('tutorial-seen', false) ? 'home' : 'tutorial');
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    
+    const subject = new URLSearchParams(location.search).get('app');
+    if (subject === 'mathe') selection.mode = 'math';
+    show('solo');
+
   } catch (error) {
     app.replaceChildren(section('Wörterflotte konnte nicht starten', el('p', {},
       location.protocol === 'file:' ? 'Öffne das Spiel über einen lokalen Webserver oder GitHub Pages.' : error.message),

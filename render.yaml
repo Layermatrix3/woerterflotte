@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: flottendeck-v1
+    runtime: docker
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: 'off'
+    healthCheckPath: /api/meta
+    envVars:
+      - key: HOST_SETUP_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://layermatrix3.github.io
