@@ -1,4 +1,4 @@
-import {accepts, getQuestion} from './questions.js?v=12';
+import {accepts, getQuestion} from './questions.js?v=stil';
 import {neighbors} from './board.js';
 
 export const powers = {radar:'Radar', double:'Doppelschuss', air:'Luftangriff', shield:'Schutzschild', joker:'Joker'};

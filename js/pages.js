@@ -1,5 +1,5 @@
 import {el, button, field, row, section, select, read, store, backLink} from './ui.js';
-import {accepts, getQuestion, normalize, questionPool, types, levels, modes, validateCatalog} from './questions.js?v=12';
+import {accepts, getQuestion, normalize, questionPool, types, levels, modes, validateCatalog} from './questions.js?v=stil';
 import {sound, soundSettings} from './sounds.js';
 
 export function soundsPage(back, update) {

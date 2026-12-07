@@ -263,3 +263,10 @@ test('Das-oder-dass-Duell bietet zwei gültige Optionen und erklärt die Lösung
   assert.equal(next.event.answer,question.answer);
   assert.equal(next.event.explanation,question.explanation);
 });
+
+test('StilFlotte bietet zu jedem der 19 Stilmittel eine Definition und ein Beispiel', () => {
+  const questions = questionPool(catalog,'stilmittel',2);
+  assert.equal(questions.length,38);
+  assert.equal(new Set(questions.map(question=>question.word)).size,19);
+  assert.ok(questions.every(question=>question.options.includes(question.answer)&&question.explanation));
+});

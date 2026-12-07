@@ -7,7 +7,7 @@ export const types = {
 };
 
 export const modes = {
-  plain:'Schiffeversenken ohne Fragen', german:'Deutsch · Artikel und Mehrzahl', dasdass:'Deutsch · das oder dass?', math:'Mathe · Kopfrechnen', english:'Englisch · Vokabeln',
+  plain:'Schiffeversenken ohne Fragen', german:'Deutsch · Artikel und Mehrzahl', dasdass:'Deutsch · das oder dass?', stilmittel:'Deutsch · Sprachliche Mittel', math:'Mathe · Kopfrechnen', english:'Englisch · Vokabeln',
   classic:'Fremdwörter · Klassisch', spelling: 'Rechtschreibduell', meaning: 'Bedeutungsduell',
   mixed: 'Gemischter Modus', quick: 'Schnellspiel', words: 'Wörterflotte'
 };

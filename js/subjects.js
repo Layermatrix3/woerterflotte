@@ -1,3 +1,5 @@
+import {stylisticQuestions} from './stilmittel.js';
+
 const nouns = [
   ['Hund','der'],['Pause','die'],['Buch','das'],['Wolke','die'],['Tisch','der'],
   ['Fenster','das'],['Schule','die'],['Schiff','das'],['Stift','der'],['Tafel','die'],
@@ -45,9 +47,10 @@ const dasDass = [
   ['Ich habe das Rätsel gelöst, ______ an der Tafel stand.','das'],['Es überrascht mich, ______ du das Rätsel schon gelöst hast.','dass']
 ];
 
-export const subjectModes = ['math','german','english','dasdass'];
+export const subjectModes = ['math','german','english','dasdass','stilmittel'];
 
 export function subjectQuestions(mode, level) {
+  if (mode === 'stilmittel') return stylisticQuestions(level);
   if (mode === 'dasdass') {
     return dasDass.slice(0,level === 1 ? 12 : level === 2 ? 24 : dasDass.length).map(([sentence,answer]) => ({
       type:'grammar', word:sentence, prompt:sentence, answer, options:['das','dass'],

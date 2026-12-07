@@ -1,5 +1,5 @@
 import {el, button, section, row, field, select, read, store, backLink} from './ui.js';
-import {types, modes, levels, questionPool, getQuestion, validateCatalog} from './questions.js?v=12';
+import {types, modes, levels, questionPool, getQuestion, validateCatalog} from './questions.js?v=stil';
 import {shipSpecs, randomFleet, placement, coordinates, chooseShot} from './board.js';
 import {powers, initialGame, transition, summary, cellAvailable} from './game.js';
 import {connect, seed, validCode, roomCode} from './peer-online.js';
@@ -404,6 +404,7 @@ function openPage(target) {
 
 function configurePage(solo) {
   const opts = {...selection};
+  if (new URLSearchParams(location.search).get('fach') === 'stilmittel') opts.mode = 'stilmittel';
   const form = el('form');
   const name = el('input', {name:'name', required:true, maxLength:20, autocomplete:'nickname',
     placeholder: solo ? 'Kapitän' : 'Dein Spitzname', value:opts.name});

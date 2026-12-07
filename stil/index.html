@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StilFlotte · Sprachliche Mittel</title>
+  <link rel="icon" href="../assets/radar.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/style.css?v=13-restore">
+  <style>
+    main { max-width:790px; }
+    h1 { font-size:clamp(2rem,6vw,3.8rem); margin:.35em 0; line-height:1.04; letter-spacing:-.04em; }
+    main p { max-width:52ch; }
+    nav { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.2rem; }
+    nav a { display:inline-flex; align-items:center; min-height:48px; padding:.55rem .85rem; border:1px solid var(--border); border-radius:8px; color:var(--text); background:var(--surface); text-decoration:none; font-weight:700; }
+    nav .start { color:var(--accent-ink); background:var(--accent); }
+    nav a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>WörterFlotte · Deutsch</p>
+    <h1>StilFlotte</h1>
+    <p>Erkenne das sprachliche Mittel an einer Definition oder an einem Beispielsatz. Übe allein oder starte ein Duell zu zweit.</p>
+    <nav aria-label="StilFlotte spielen">
+      <a class="start" href="../?duell=solo&amp;fach=stilmittel">Einzelspieler</a>
+      <a href="../?duell=erstellen&amp;fach=stilmittel">Duell erstellen</a>
+      <a href="../?duell=beitreten">Duell beitreten</a>
+    </nav>
+  </main>
+</body>
+</html>
