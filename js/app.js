@@ -376,40 +376,25 @@ setInterval(() => {
 
 function homePage() {
   const links = [
-    ['Aa','Fremdwörter lernen','learn'], ['?','Spielanleitung','help'],
-    ['▤','Lehrermodus','teacher'], ['⚙','Einstellungen','settings']
+    ['Fremdwörter lernen','learn'], ['Spielanleitung','help'],
+    ['Lehrermodus','teacher'], ['Einstellungen','settings']
   ];
-  const mode = (icon, label, detail, target, primary = false) => button([
-    el('span', {className:'home-mode-icon', ariaHidden:'true'}, icon),
-    el('span', {className:'home-mode-copy'},
-      el('strong', {}, label), el('small', {}, detail)),
-    el('span', {className:'home-arrow', ariaHidden:'true'}, '→')
-  ], () => show(target), {className:primary ? 'home-mode home-mode-primary' : 'home-mode'});
   return el('div', {className:'home-shell'},
-    el('section', {className:'home-intro', ariaLabelledby:'home-title'},
-      el('div', {className:'home-copy'},
-        el('p', {className:'home-kicker'}, 'Schiffe versenken × Wortwissen'),
-        el('h1', {id:'home-title'}, 'Wörterflotte'),
-        el('p', {className:'home-description'}, 'Stell deine Flotte auf und triff ins Schwarze. Spiele mit Lernaufgaben oder ganz klassisch.')),
-      el('img', {className:'home-chart', src:'./assets/fleet-chart.svg', alt:'', width:500, height:320})),
-    el('section', {className:'home-section', ariaLabelledby:'home-play-title'},
-      el('h2', {id:'home-play-title'}, 'Spielen'),
+    el('section', {className:'home-intro'},
+      el('h1', {}, 'Wörterflotte'),
+      el('p', {}, 'Schiffe versenken – allein oder zu zweit. Mit Aufgaben oder im klassischen Modus.'),
       el('div', {className:'home-play'},
-        mode('+','Lobby erstellen','Einen Raum für zwei eröffnen','create',true),
-        mode('#','Lobby beitreten','Mit einem Raumcode mitspielen','join'),
-        mode('◎','Einzelspieler','Gegen den Computer spielen','solo')),
+        button('Lobby erstellen', () => show('create'), {className:'primary'}),
+        button('Lobby beitreten', () => show('join')),
+        button('Einzelspieler', () => show('solo'))),
       resume ? button('Partie fortsetzen', guarded(async () => {
         const mp = await network();
         await mp.resume(resume.code);
         attachRoom(resume.code);
       }), {className:'ghost home-resume'}) : null),
-    el('nav', {className:'home-section', ariaLabelledby:'home-more-title'},
-      el('h2', {id:'home-more-title'}, 'Lernen & mehr'),
-      el('div', {className:'home-links'},
-        links.map(([icon, label, target]) => button([
-          el('span', {className:'home-link-icon', ariaHidden:'true'}, icon), el('span', {}, label)
-        ], () => openPage(target), {className:'home-link'})))),
-    el('footer', {}, el('span', {}, 'Lerne. Ziele. Versenke.'), el('span', {}, 'Version 15')));
+    el('nav', {className:'home-links', ariaLabel:'Weitere Funktionen'},
+      links.map(([label, target]) => button(label, () => openPage(target), {className:'ghost'}))),
+    el('footer', {}, 'Version 13'));
 }
 
 function openPage(target) {

@@ -1,5 +1,5 @@
-const CACHE = 'woerterflotte-v15';
-const ASSETS = ['./js/app.js?v=15', './js/questions.js?v=12', './', './index.html', './css/style.css?v=14', './css/style.css', './manifest.json', './assets/ship.svg', './assets/fleet-chart.svg',
+const CACHE = 'woerterflotte-v13-restore';
+const ASSETS = ['./js/app.js?v=13-restore', './js/questions.js?v=12', './', './index.html', './css/style.css?v=13-restore', './css/style.css', './manifest.json', './assets/ship.svg',
   './js/vendor/peerjs.min.js', './js/vendor/qrcode.js', './assets/radar.svg', './assets/touch.png', './data/fremdwoerter.json',
   ...['app','ui','board','game','questions','subjects','peer-online','battle-view','pages','sounds','tutorial'].map(name => './js/' + name + '.js')];
 const urls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
