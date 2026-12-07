@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#578299" stroke-opacity=".22"/></pattern>
+    <radialGradient id="sea"><stop stop-color="#214958"/><stop offset="1" stop-color="#102839" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ship" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#91ffe4"/><stop offset="1" stop-color="#28b7a5"/></linearGradient>
+  </defs>
+  <rect width="500" height="320" fill="url(#sea)"/>
+  <rect x="41" y="30" width="425" height="250" fill="url(#grid)" stroke="#49738a" stroke-opacity=".42" rx="10"/>
+  <g fill="none" stroke="#79e3d3" opacity=".31">
+    <circle cx="305" cy="148" r="52"/><circle cx="305" cy="148" r="96"/><circle cx="305" cy="148" r="123" stroke-dasharray="3 7"/>
+    <path d="M305 45v208M204 148h204"/>
+  </g>
+  <path d="M305 148l81-51a96 96 0 0 0-81-45z" fill="#58e2ca" opacity=".10"/>
+  <g fill="#eac783"><circle cx="390" cy="100" r="4"/><circle cx="116" cy="81" r="3"/><circle cx="427" cy="234" r="3"/></g>
+  <g fill="none" stroke="#55a2b3" stroke-width="2" opacity=".65" stroke-linecap="round">
+    <path d="M112 223h251m-213 15h174m-219-42h27m-58 12h35m247-39h42m-35 42h56"/>
+    <path d="M89 258h12m-6-6v12m326-190h12m-6-6v12"/>
+  </g>
+  <g transform="translate(11 -1)">
+    <path d="M131 172h222l-42 45H160z" fill="#061824" opacity=".62" transform="translate(1 8)"/>
+    <path d="M132 167h226l-40 42H159z" fill="url(#ship)"/>
+    <path d="M134 174h214" stroke="#d0fff2" opacity=".64" stroke-width="2"/>
+    <path d="M163 191h170l-15 18H159z" fill="#137880" opacity=".7"/>
+    <path d="M172 167v-17h119l18 17m-111-17v-25h59l16 25m-48-25v-22m-10 12h24" stroke="#8ff1e0" fill="#214d5f" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M208 137h9m8 0h9m8 0h9m-64 20h9m12 0h9m12 0h9m12 0h9" stroke="#a4ebdf" stroke-width="2"/>
+    <path d="M288 76h49a9 9 0 0 1 9 9v20a9 9 0 0 1-9 9h-22l-12 11v-11h-15a9 9 0 0 1-9-9V85a9 9 0 0 1 9-9z" fill="#fbdd9a"/>
+    <path d="M296 100l5-12h2l5 12m-10-4h8m9-7h14m-14 8h10" stroke="#172c34" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="54" y="51" fill="#92bbcb" font-family="monospace" font-size="10" letter-spacing="2">SEKTOR 01</text>
+  <path d="M53 70v-11h11m376 200h14v-14" stroke="#84c9d3" fill="none" opacity=".56"/>
+</svg>
