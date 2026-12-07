@@ -938,7 +938,7 @@ async function startApp() {
     catalog = validateCatalog(await response.json());
     const duel = new URLSearchParams(location.search).get('duell');
     const entry = validCode(initialCode) || duel === 'beitreten' ? 'join' :
-      duel === 'erstellen' ? 'create' : read('tutorial-seen', false) ? 'home' : 'tutorial';
+      duel === 'erstellen' ? 'create' : duel === 'solo' ? 'solo' : read('tutorial-seen', false) ? 'home' : 'tutorial';
     show(entry);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   } catch (error) {
