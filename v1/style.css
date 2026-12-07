@@ -66,3 +66,6 @@ details form .row { display:grid; grid-template-columns:minmax(0,1fr) auto; }
 @keyframes impact { 40% { transform:scale(.88); box-shadow:0 0 0 4px #114e6666; } }
 @media (max-width:560px) { .form-grid,.answers,.fleet-layout { grid-template-columns:minmax(0,1fr); } }
 @media (prefers-reduced-motion:reduce) { .cell.impact { animation:none; } }
+
+.home > .card { margin-top:.75rem; }
+.home > .card .row { margin-top:.6rem; }

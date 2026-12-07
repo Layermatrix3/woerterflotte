@@ -409,7 +409,7 @@ function homePage() {
         links.map(([icon, label, target]) => button([
           el('span', {className:'home-link-icon', ariaHidden:'true'}, icon), el('span', {}, label)
         ], () => openPage(target), {className:'home-link'})))),
-    el('footer', {}, el('span', {}, 'Lerne. Ziele. Versenke.'), el('span', {}, 'Version 14')));
+    el('footer', {}, el('span', {}, 'Lerne. Ziele. Versenke.'), el('span', {}, 'Version 15')));
 }
 
 function openPage(target) {
@@ -951,7 +951,10 @@ async function startApp() {
     const response = await fetch('./data/fremdwoerter.json');
     if (!response.ok) throw Error('Der Fremdwörterkatalog konnte nicht geladen werden.');
     catalog = validateCatalog(await response.json());
-    show(validCode(initialCode) ? 'join' : read('tutorial-seen', false) ? 'home' : 'tutorial');
+    const duel = new URLSearchParams(location.search).get('duell');
+    const entry = validCode(initialCode) || duel === 'beitreten' ? 'join' :
+      duel === 'erstellen' ? 'create' : read('tutorial-seen', false) ? 'home' : 'tutorial';
+    show(entry);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   } catch (error) {
     app.replaceChildren(section('Wörterflotte konnte nicht starten', el('p', {},

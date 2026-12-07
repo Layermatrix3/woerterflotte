@@ -169,9 +169,14 @@ function home() {
   const cards=Object.entries(meta.applications).map(([id,item])=>link(item.name,'?app='+id,{className:id===appId?'chosen':'', 'aria-current':id===appId?'page':null}));
   return el('div',{className:'home'},el('div',{className:'subject-nav'},cards),el('h1',{},app.name),
     hint(app.subject+' · Lernspiele für den Unterricht'),
-    row(button('Unterrichtsraum erstellen',()=>view('create'),{className:'primary'}),
-      button('Multiplayer beitreten',()=>view('join')),
-      link('Einzelspieler',appId==='stil'?'./?app=stil&solo=1':'./solo/?app='+appId,{className:'button'})),
+    section('Duell zu zweit',
+      hint('Das bisherige WörterFlotte für zwei Spieler mit eigenem Raumcode.'),
+      row(link('Duell erstellen','https://layermatrix3.github.io/woerterflotte/?duell=erstellen',{className:'button primary'}),
+        link('Duell beitreten','https://layermatrix3.github.io/woerterflotte/?duell=beitreten',{className:'button'}))),
+    section('Mit der Klasse',
+      row(button('Unterrichtsraum erstellen',()=>view('create')),
+        button('Unterrichtsraum beitreten',()=>view('join')))),
+    row(link('Einzelspieler',appId==='stil'?'./?app=stil&solo=1':'./solo/?app='+appId,{className:'button'})),
     el('p',{className:'version'},'FlottenDeck V1'));
 }
 
