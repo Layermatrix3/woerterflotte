@@ -189,13 +189,14 @@ function createForm() {
   });
   const mode=select(meta.modes,'fleet'), level=select({1:'Leicht',2:'Mittel',3:'Schwer'},2);
   const count=number(1,50,12), duration=number(1,45,10), teams=number(2,6,3), capacity=number(2,60,35);
-  const assignment=select({pick:'Schüler wählen selbst',auto:'Automatisch verteilen',manual:'Lehrkraft verteilt'},'pick');
+  const assignment=select({pick:'Schüler wählen selbst',auto:'Automatisch verteilen',manual:'Lehrkraft verteilt'},'auto');
   const rule=select({last:'Letzte verbleibende Flotte',score:'Höchster Punktestand zur Ablaufzeit'},'last');
   const ruleField=field('Siegregel für die Flotte',rule);
   mode.addEventListener('change',()=>{ruleField.hidden=mode.value!=='fleet';});
-  const setupKey=el('input',{type:'password',autocomplete:'off'});
+  const setupKey=el('input',{type:'password',autocomplete:'off',required:Boolean(backend)});
   const submit=el('button',{type:'submit',className:'primary'},'Raum erstellen');
   return section('Unterrichtsraum erstellen',
+    hint('Nach dem Erstellen erscheint der QR-Code für die Klasse. Die Schüler brauchen nur den Code und einen Spitznamen.'),
     el('form',{onSubmit:async event=>{
       event.preventDefault(); submit.disabled=true;
       try {
@@ -208,7 +209,9 @@ function createForm() {
     }},el('div',{className:'form-grid'},field('Lernanwendung',app),field('Thema',topic),field('Spielmodus',mode),field('Schwierigkeit',level),
       field('Aufgaben pro Person',count),field('Rundenzeit (Minuten)',duration),field('Teamzahl',teams),field('Maximale Teilnehmer',capacity),
       field('Teamverteilung',assignment),ruleField),
-      el('details',{},el('summary',{},'Lehrkraft-Schlüssel'),field('Schlüssel, falls für diesen Server eingerichtet',setupKey)),
+      el('div',{className:'teacher-key'},
+        field('Lehrkraft-Schlüssel',setupKey),
+        backend ? hint('Den Schlüssel HOST_SETUP_KEY findest du in deinem Render-Dashboard unter Environment.') : null),
       row(submit,button('Zurück',()=>view('home')))));
 }
 
@@ -246,23 +249,26 @@ function updateClock() {
   node.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
 
-function invitation() {
+function invitation(projected=false) {
   const href=invite(state.code);
-  const canvas=el('canvas',{width:164,height:164,'aria-label':'QR-Code zum Unterrichtsraum'});
+  const qrSize=320;
+  const canvas=el('canvas',{width:qrSize,height:qrSize,'aria-label':'QR-Code zum Unterrichtsraum'});
   if (window.qrcode) {
     const qr=window.qrcode(0,'M');
     qr.addData(href); qr.make();
     const context=canvas.getContext('2d');
     const count=qr.getModuleCount();
-    const size=Math.floor(164/(count+8));
-    const pad=Math.floor((164-count*size)/2);
-    context.fillStyle='#fff'; context.fillRect(0,0,164,164);
+    const size=Math.floor(qrSize/(count+8));
+    const pad=Math.floor((qrSize-count*size)/2);
+    context.fillStyle='#fff'; context.fillRect(0,0,qrSize,qrSize);
     context.fillStyle='#111b28';
     for (let y=0;y<count;y++) for (let x=0;x<count;x++) if (qr.isDark(y,x)) context.fillRect(pad+x*size,pad+y*size,size,size);
   } else canvas.hidden=true;
-  return el('section',{className:'invitation card'},el('div',{},el('h2',{},'Raum beitreten'),
+  return el('section',{className:'invitation card'},el('div',{},el('h2',{},'Mitspielen'),
+    hint('QR-Code scannen oder den Raumcode eingeben. Danach einen Spitznamen wählen.'),
     el('strong',{className:'room-code'},state.code),el('p',{},state.count+' von '+state.settings.capacity+' Teilnehmern'),
-    row(link('Einladungslink',href,{className:'button'}),button('Link kopieren',async()=>{
+    projected ? null : row(link('QR-Code groß anzeigen',invite(state.code,true),{target:'_blank',rel:'noopener',className:'button primary'}),
+    link('Einladungslink',href,{className:'button'}),button('Link kopieren',async()=>{
       try { await navigator.clipboard.writeText(href); tell('Einladungslink kopiert.'); }
       catch { window.prompt('Einladungslink',href); }
     }))),canvas);
@@ -298,6 +304,11 @@ function gameHeading() {
 
 function hostPage() {
   const phase=state.phase;
+  const players=state.players || [];
+  const teamCount=new Set(players.filter(player=>player.team!==null).map(player=>player.team)).size;
+  const startHint=players.length<2 ? 'Warte auf mindestens zwei Schüler.' :
+    players.some(player=>player.team===null) ? 'Teile zuerst allen Schülern ein Team zu.' :
+    teamCount<2 ? 'Verteile die Schüler auf mindestens zwei Teams.' : '';
   const actions={
     lobby:[['Runde starten','start','primary'],[state.locked?'Teamauswahl freigeben':'Teamauswahl sperren','lock',''],['Teams ausgleichen','balance','']],
     playing:[['Pausieren','pause',''],['Runde beenden','finish',''],['Teams ausgleichen','balance','']],
@@ -307,7 +318,7 @@ function hostPage() {
   const reset=button('Runde zurücksetzen',()=>{
     if (window.confirm('Die laufende Runde wirklich zurücksetzen?')) perform('reset');
   });
-  const staff=row(actions.map(([label,action,className])=>button(label,()=>perform(action,action==='lock'?{value:!state.locked}:{}),{className})),
+  const staff=row(actions.map(([label,action,className])=>button(label,()=>perform(action,action==='lock'?{value:!state.locked}:{}),{className,disabled:action==='start' && Boolean(startHint)})),
     phase==='lobby'?null:reset,link('Beamer- / Smartboard-Ansicht öffnen',invite(state.code,true),{target:'_blank',rel:'noopener',className:'button'}));
   const roster=state.players?.length ? state.players.map(player=>{
     const choices={...Object.fromEntries(state.teams.map(team=>[team.id,team.name]))};
@@ -325,7 +336,8 @@ function hostPage() {
     return el('form',{onSubmit:event=>{event.preventDefault();perform('rename',{team:team.id,name:input.value});}},
       row(input,el('button',{type:'submit'},'Speichern')));
   });
-  return el('div',{className:'stack'},gameHeading(),staff,hint('Öffne die Smartboard-Ansicht und spiegle sie über AirPlay auf den Klassenbildschirm.'),phase==='lobby'? invitation():null,
+  return el('div',{className:'stack'},gameHeading(),phase==='lobby'? invitation():null,staff,
+    phase==='lobby' ? hint(startHint || 'Die Teams sind bereit. Öffne bei Bedarf die Beameransicht und starte die Runde.') : null,
     scoreboard(),section('Teilnehmer ('+state.count+')',roster),el('details',{className:'card'},el('summary',{},'Teams umbenennen'),renames),
     button('Zur Startseite',()=>closeView()));
 }
@@ -403,7 +415,7 @@ function playerPage() {
 function boardPage() {
   const event=state.event;
   const action=event?{hit:'Treffer',miss:'Wasser',sunk:'Schiff versenkt'}[event.kind]:null;
-  return el('div',{className:'stack display'},gameHeading(),state.phase==='lobby'?invitation():null,
+  return el('div',{className:'stack display'},gameHeading(),state.phase==='lobby'?invitation(true):null,
     action ? el('p',{className:'event','data-event':event.id,role:'status'},state.teams[event.from].name+' → '+state.teams[event.to].name+' · '+action) : null,
     scoreboard({boards:state.phase!=='lobby'}));
 }
