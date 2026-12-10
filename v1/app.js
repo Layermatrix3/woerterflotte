@@ -269,13 +269,23 @@ function invitation() {
 }
 
 function scoreboard({names=false,boards=false}={}) {
-  return el('div',{className:'teams'},state.teams.map(team=>
-    el('article',{className:'card team'},el('h3',{},el('span',{className:'team-dot',style:'--team:'+colors[team.id]}),team.name),
+  const activeTeams=state.teams.filter(team=>team.count);
+  const highest=Math.max(0,...activeTeams.map(team=>team.points));
+  const leading=activeTeams.filter(team=>team.points===highest);
+  const showLeader=['playing','paused','finished'].includes(state.phase) && highest>0;
+  const teams=state.teams.map(team=>{
+    const leads=showLeader && team.count>0 && team.points===highest;
+    return el('article',{className:'card team'+(leads?' team-leads':'')},
+      el('h3',{},el('span',{className:'team-dot',style:'--team:'+colors[team.id]}),team.name),
+      leads ? el('strong',{className:'team-lead-label'},leading.length>1?'Punktgleich an der Spitze':'Meiste Punkte') : null,
       el('p',{className:'team-score'},team.points,' Punkte'),
       hint(team.count+' Mitglieder'+(state.settings.mode==='fleet'?' · '+team.remaining+' Schiffe':'')),
       hint(team.right+' richtig · '+team.wrong+' falsch'),
       names && team.members?.length ? el('p',{},team.members.map(member=>member.name).join(', ')) : null,
-      boards && state.settings.mode==='fleet' ? grid(team,false) : null)));
+      boards && state.settings.mode==='fleet' ? grid(team,false) : null);
+  });
+  return el('section',{className:'scoreboard',ariaLabel:'Teamwertung'},el('h2',{},'Teamwertung'),
+    el('div',{className:'teams'},teams));
 }
 
 function gameHeading() {
@@ -298,7 +308,7 @@ function hostPage() {
     if (window.confirm('Die laufende Runde wirklich zurücksetzen?')) perform('reset');
   });
   const staff=row(actions.map(([label,action,className])=>button(label,()=>perform(action,action==='lock'?{value:!state.locked}:{}),{className})),
-    phase==='lobby'?null:reset,link('Smartboard öffnen',invite(state.code,true),{target:'_blank',rel:'noopener',className:'button'}));
+    phase==='lobby'?null:reset,link('Beamer- / Smartboard-Ansicht öffnen',invite(state.code,true),{target:'_blank',rel:'noopener',className:'button'}));
   const roster=state.players?.length ? state.players.map(player=>{
     const choices={...Object.fromEntries(state.teams.map(team=>[team.id,team.name]))};
     if (player.team===null) choices.none='Ohne Team';
@@ -315,7 +325,7 @@ function hostPage() {
     return el('form',{onSubmit:event=>{event.preventDefault();perform('rename',{team:team.id,name:input.value});}},
       row(input,el('button',{type:'submit'},'Speichern')));
   });
-  return el('div',{className:'stack'},gameHeading(),staff,phase==='lobby'? invitation():null,
+  return el('div',{className:'stack'},gameHeading(),staff,hint('Öffne die Smartboard-Ansicht und spiegle sie über AirPlay auf den Klassenbildschirm.'),phase==='lobby'? invitation():null,
     scoreboard(),section('Teilnehmer ('+state.count+')',roster),el('details',{className:'card'},el('summary',{},'Teams umbenennen'),renames),
     button('Zur Startseite',()=>closeView()));
 }
@@ -446,6 +456,8 @@ async function start() {
         else view('join');
       }
     } else if (query.get('solo')==='1'&&appId==='stil') await soloStyle();
+    else if (query.get('view')==='create') view('create');
+    else if (query.get('view')==='join') view('join');
     else view('home');
   } catch(error) {
     connection.textContent='Offline';

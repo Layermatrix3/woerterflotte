@@ -374,6 +374,14 @@ setInterval(() => {
   if (!remaining) move('timeout');
 }, 250);
 
+const homeSubjects = [
+  {mode:'classic', name:'Deutsch', icon:'Aa', detail:'Fremdwörter & Rechtschreibung', tone:'de'},
+  {mode:'math', name:'Mathe', icon:'× ÷', detail:'Kopfrechnen', tone:'ma'},
+  {mode:'english', name:'Englisch', icon:'EN', detail:'Vokabeln übersetzen', tone:'en'}
+];
+let homeSubject = homeSubjects.find(subject => subject.mode === selection.mode) || homeSubjects[0];
+let homeModeSelected = false;
+
 function homePage() {
   const links = [
     ['Fremdwörter lernen','learn'], ['Spielanleitung','help'],
@@ -381,20 +389,41 @@ function homePage() {
   ];
   return el('div', {className:'home-shell'},
     el('section', {className:'home-intro'},
-      el('h1', {}, 'Wörterflotte'),
-      el('p', {}, 'Schiffe versenken – allein oder zu zweit. Mit Aufgaben oder im klassischen Modus.'),
-      el('div', {className:'home-play'},
-        button('Lobby erstellen', () => show('create'), {className:'primary'}),
-        button('Lobby beitreten', () => show('join')),
-        button('Einzelspieler', () => show('solo'))),
-      resume ? button('Partie fortsetzen', guarded(async () => {
-        const mp = await network();
-        await mp.resume(resume.code);
-        attachRoom(resume.code);
-      }), {className:'ghost home-resume'}) : null),
+      el('h1', {}, 'WörterFlotte'),
+      el('p', {}, 'Schiffe versenken – allein, zu zweit oder mit der Klasse.')),
+    el('section', {className:'home-subjects'},
+      el('h2', {}, 'Fach wählen'),
+      el('div', {className:'subject-grid'}, homeSubjects.map(subject =>
+        button(el('span', {className:'subject-card-inner'},
+          el('span', {className:'subject-icon', ariaHidden:'true'}, subject.icon),
+          el('strong', {},subject.name), el('small', {},subject.detail)), () => {
+          homeSubject = subject;
+          homeModeSelected = true;
+          render();
+          document.querySelector('[data-subject="' + subject.mode + '"]')?.focus({preventScroll:true});
+        }, {className:'subject-card subject-' + subject.tone, 'data-subject':subject.mode, ariaPressed:String(homeSubject === subject)})))),
+    el('div', {className:'home-start-grid'},
+      el('section', {className:'home-start'},
+        el('h2', {}, 'Partie starten'),
+        el('p', {className:'muted'}, homeSubject.name + ' · Einzelspieler oder Duell'),
+        el('div', {className:'home-play'},
+          button('Einzelspieler', () => { homeModeSelected = true; show('solo'); }, {className:'primary'}),
+          button('Duell erstellen', () => { homeModeSelected = true; show('create'); }),
+          button('Duell beitreten', () => show('join'))),
+        resume ? button('Partie fortsetzen', guarded(async () => {
+          const mp = await network();
+          await mp.resume(resume.code);
+          attachRoom(resume.code);
+        }), {className:'ghost home-resume'}) : null),
+      el('section', {className:'home-start'},
+        el('h2', {}, 'Mit der Klasse'),
+        el('p', {className:'muted'}, 'Unterrichtsraum mit QR-Code und Live-Teamwertung.'),
+        el('div', {className:'home-play'},
+          el('a', {className:'home-button', href:'./v1/?view=create&app=' + (homeSubject.mode === 'math' ? 'mathe' : 'woerter')}, 'Unterrichtsraum erstellen'),
+          el('a', {className:'home-button', href:'./v1/?view=join'}, 'Klassenrunde beitreten')))),
     el('nav', {className:'home-links', ariaLabel:'Weitere Funktionen'},
       links.map(([label, target]) => button(label, () => openPage(target), {className:'ghost'}))),
-    el('footer', {}, 'Version 13'));
+    el('footer', {}, 'Version 14'));
 }
 
 function openPage(target) {
@@ -404,7 +433,8 @@ function openPage(target) {
 
 function configurePage(solo) {
   const opts = {...selection};
-  if (new URLSearchParams(location.search).get('fach') === 'stilmittel') opts.mode = 'stilmittel';
+  if (homeModeSelected) opts.mode = homeSubject.mode;
+  else if (new URLSearchParams(location.search).get('fach') === 'stilmittel') opts.mode = 'stilmittel';
   const form = el('form');
   const name = el('input', {name:'name', required:true, maxLength:20, autocomplete:'nickname',
     placeholder: solo ? 'Kapitän' : 'Dein Spitzname', value:opts.name});

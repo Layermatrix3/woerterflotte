@@ -382,3 +382,26 @@ body:has(.home-shell) { background:var(--bg); }
   .setup-layout .axis { font-size:.65rem; }
   .battle .boards { grid-template-columns:minmax(0,1fr); }
 }
+
+.home-shell { max-width:980px; }
+.home-intro { padding-bottom:1.55rem; }
+.home-intro h1 { font-size:clamp(2.6rem,7vw,5.1rem); }
+.home-subjects { margin:1.25rem 0; }
+.home-subjects h2,.home-start h2 { font-size:1.25rem; margin-bottom:.55rem; }
+.subject-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+.subject-card { text-align:left; background:var(--surface); padding:.85rem; border-radius:12px; }
+.subject-card[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.subject-card-inner { display:grid; gap:.3rem; }
+.subject-card strong { font-size:1.13rem; }
+.subject-card small { color:var(--muted); font-weight:500; overflow-wrap:anywhere; }
+.subject-icon { display:grid; place-items:center; width:2.35rem; height:2.35rem; margin-bottom:.12rem; border-radius:8px; background:#1b5449; color:#d5fbec; font-size:.94rem; font-weight:780; }
+.subject-ma .subject-icon { background:#433d68; color:#eee6ff; }
+.subject-en .subject-icon { background:#69492b; color:#fff0d8; }
+.home-start-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.home-start { padding:.95rem; border-radius:12px; border:1px solid var(--border); background:var(--surface); }
+.home-button { display:inline-flex; align-items:center; min-height:48px; padding:.55rem .85rem; border-radius:8px; border:1px solid var(--border); color:var(--text); background:var(--raise); font-weight:650; text-decoration:none; }
+.home-button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+@media (max-width:640px) {
+  .home-start-grid { grid-template-columns:minmax(0,1fr); }
+  .subject-card { padding:.6rem; }
+}

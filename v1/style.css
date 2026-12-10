@@ -69,3 +69,7 @@ details form .row { display:grid; grid-template-columns:minmax(0,1fr) auto; }
 
 .home > .card { margin-top:.75rem; }
 .home > .card .row { margin-top:.6rem; }
+
+.scoreboard > h2 { margin:.2rem 0 .55rem; }
+.team-leads { border-color:#11705f; }
+.team-lead-label { color:#075746; font-size:.84rem; }
