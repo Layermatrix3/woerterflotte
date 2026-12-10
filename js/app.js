@@ -392,22 +392,22 @@ function homePage() {
       el('h1', {}, 'WörterFlotte'),
       el('p', {}, 'Schiffe versenken – allein, zu zweit oder mit der Klasse.')),
     el('section', {className:'home-subjects'},
-      el('h2', {}, 'Fach wählen'),
+      el('h2', {}, 'Direkt spielen'),
       el('div', {className:'subject-grid'}, homeSubjects.map(subject =>
         button(el('span', {className:'subject-card-inner'},
           el('span', {className:'subject-icon', ariaHidden:'true'}, subject.icon),
           el('strong', {},subject.name), el('small', {},subject.detail)), () => {
           homeSubject = subject;
           homeModeSelected = true;
-          render();
-          document.querySelector('[data-subject="' + subject.mode + '"]')?.focus({preventScroll:true});
+          const settings = {...selection, name:selection.name || 'Kapitän', mode:subject.mode};
+          startSolo(settings,catalog);
         }, {className:'subject-card subject-' + subject.tone, 'data-subject':subject.mode, ariaPressed:String(homeSubject === subject)})))),
     el('div', {className:'home-start-grid'},
       el('section', {className:'home-start'},
         el('h2', {}, 'Partie starten'),
         el('p', {className:'muted'}, homeSubject.name + ' · Einzelspieler oder Duell'),
         el('div', {className:'home-play'},
-          button('Einzelspieler', () => { homeModeSelected = true; show('solo'); }, {className:'primary'}),
+          button('Einzelspieler einstellen', () => { homeModeSelected = true; show('solo'); }, {className:'primary'}),
           button('Duell erstellen', () => { homeModeSelected = true; show('create'); }),
           button('Duell beitreten', () => show('join'))),
         resume ? button('Partie fortsetzen', guarded(async () => {
@@ -429,6 +429,13 @@ function homePage() {
 function openPage(target) {
   if (target === 'learn') learnFilter = undefined;
   show(target);
+}
+
+function startSolo(settings, questions) {
+  prepare(settings, questions);
+  resetPlacement();
+  local = {id:seed(), config:settings, catalog:questions};
+  show('setup');
 }
 
 function configurePage(solo) {
@@ -470,13 +477,12 @@ function configurePage(solo) {
       time:+limit.value, count:+count.value, special:mode.value !== 'plain' && special.checked, ai:+ai.value};
     selection = {...settings, custom:custom.checked};
     const questions = !customField.hidden && custom.checked ? savedCatalog() : catalog;
-    prepare(settings, questions);
     try { store('options', selection); } catch { /* Einstellungen gelten für diese Sitzung. */ }
-    resetPlacement();
     if (solo) {
-      local = {id:seed(), config:settings, catalog:questions};
-      show('setup');
+      startSolo(settings, questions);
     } else {
+      prepare(settings, questions);
+      resetPlacement();
       const mp = await network();
       attachRoom(await mp.create(settings, questions));
     }
